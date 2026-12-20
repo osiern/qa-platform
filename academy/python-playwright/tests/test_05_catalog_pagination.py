@@ -14,7 +14,7 @@ from shared.search_own_products import search_own_products
 
 
 # 4 товара при 3 на странице: полная первая страница и неполная последняя.
-@allure.title('Каталог: переход между страницами без дублей и пропусков')
+@allure.title('Каталог: пагинация и сброс со второй страницы')
 @pytest.mark.parametrize('product_count', [4], indirect=True)
 def test_05(shop, world):
     DATA = {'page_size': 3}
@@ -53,3 +53,23 @@ def test_05(shop, world):
 
     with allure.step('check: Отображается «Страница 1 из 2»'):
         expect(shop.page_info).to_have_text('Страница 1 из 2')
+    with allure.step('it: Нажать «Далее»'):
+        shop.next_page()
+
+    with allure.step('check: Открыта последняя страница'):
+        expect(shop.page_info).to_have_text('Страница 2 из 2')
+
+    with allure.step('it: Сбросить фильтры'):
+        shop.reset_filters()
+
+    with allure.step('check: Показана первая страница без разбиения'):
+        expect(shop.page_info).to_have_text('Страница 1 из 1')
+
+    with allure.step('check: Поиск пуст'):
+        expect(shop.search_input).to_have_value('')
+
+    with allure.step('check: Выбран размер «Все»'):
+        expect(shop.page_size_select).to_have_value('100')
+
+    with allure.step('check: Назад недоступно'):
+        expect(shop.previous_page_button).to_be_disabled()

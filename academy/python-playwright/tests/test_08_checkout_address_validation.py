@@ -4,6 +4,7 @@ from playwright.sync_api import expect
 from shared.add_product_to_cart import add_product_to_cart
 from shared.login import login
 from shared.open_shop import open_shop
+from shared.place_order import place_order
 from shared.search_own_products import search_own_products
 
 # project: QA Market
@@ -14,13 +15,13 @@ from shared.search_own_products import search_own_products
 # env: local
 
 
-@allure.title('Заказы: адрес короче 5 символов не создаёт заказ')
+@allure.title('Заказы: границы адреса и исправление ошибки')
 def test_08(shop, world):
-    # Граница поля — 5–300 символов. 4 — ближайшее недопустимое значение.
     DATA = {
+        'max_address': 'А' * 300,
         'address': '1234',
         'error': 'Укажите адрес: от 5 до 300 символов',
-    }
+   }
 
     open_shop(shop)
     login(shop, world)
@@ -47,3 +48,31 @@ def test_08(shop, world):
 
     with allure.step('check: Заказ не создан'):
         expect(shop.empty_orders).to_be_visible()
+
+    with allure.step('it: Обновить страницу для сброса ошибки формы'):
+        shop.refresh()
+
+    with allure.step('it: Открыть корзину'):
+        shop.open_cart()
+
+    with allure.step('it: Ввести 301 символ'):
+        shop.enter_address(DATA['max_address'] + 'а')
+
+    with allure.step('it: Оформить заказ'):
+        shop.submit_order()
+
+    with allure.step('check: Адрес отклонён'):
+        expect(shop.address_input).to_have_attribute('aria-invalid', 'true')
+
+    with allure.step('it: Открыть заказы'):
+        shop.open_orders()
+
+    with allure.step('check: Заказов нет'):
+        expect(shop.empty_orders).to_be_visible()
+
+    with allure.step('it: Открыть корзину'):
+        shop.open_cart()
+    place_order(shop, DATA['max_address'])
+
+    with allure.step('check: Адрес сохранён целиком'):
+        expect(shop.order_address).to_have_text(DATA['max_address'])

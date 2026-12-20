@@ -9,8 +9,36 @@ import openShop from '../shared/openShop.js';
 // team: Academy
 // env: local
 
-test('Авторизация: вход, сохранение сессии после обновления и выход', async ({ shop, world }) => {
+test('Авторизация: маска пароля, сессия и выход', async ({ shop, world }) => {
     await openShop(shop);
+
+    await test.step('it: Ввести пароль', async () => {
+        await shop.enterPassword(world.user.password);
+    });
+
+    await test.step('check: Пароль скрыт', async () => {
+        await expect(shop.passwordInput).toHaveAttribute('type', 'password');
+    });
+
+    await test.step('it: Включить «Показать пароль»', async () => {
+        await shop.setPasswordVisible(true);
+    });
+
+    await test.step('check: Пароль открыт', async () => {
+        await expect(shop.passwordInput).toHaveAttribute('type', 'text');
+    });
+
+    await test.step('it: Скрыть пароль', async () => {
+        await shop.setPasswordVisible(false);
+    });
+
+    await test.step('check: Снова включена маска', async () => {
+        await expect(shop.passwordInput).toHaveAttribute('type', 'password');
+    });
+
+    await test.step('check: Введённое значение сохранено', async () => {
+        await expect(shop.passwordInput).toHaveValue(world.user.password);
+    });
     await login(shop, world);
 
     await test.step('it: Открыть профиль', async () => {

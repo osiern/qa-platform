@@ -12,7 +12,9 @@ import searchOwnProducts from '../shared/searchOwnProducts.js';
 // team: Academy
 // env: local
 
-test('Заказы: отмена требует подтверждения и возвращает остаток', async ({ shop, world }) => {
+test.use({ productOptions: [[{ stock: 1 }], { scope: 'test' }] });
+
+test('Заказы: отмена и возврат последней единицы на склад', async ({ shop, world }) => {
     const DATA = { address: 'Самара, Учебная улица, 10' };
 
     await openShop(shop);
@@ -29,11 +31,12 @@ test('Заказы: отмена требует подтверждения и в
         await shop.submitSearch();
     });
 
-    // Без этой проверки финальная «остаток вернулся» прошла бы и на старых данных.
-    await test.step('check: Остаток уменьшился на купленную единицу', async () => {
-        await expect(shop.productStock(world.product.id)).toHaveText(
-            `В наличии: ${world.product.stock - 1}`,
-        );
+    await test.step('check: Остаток исчерпан', async () => {
+        await expect(shop.productStock(world.product.id)).toHaveText('Нет в наличии');
+    });
+
+    await test.step('check: Добавление заблокировано', async () => {
+        await expect(shop.addToCartButton(world.product.id)).toBeDisabled();
     });
 
     await test.step('it: Открыть заказы', async () => {
@@ -81,8 +84,10 @@ test('Заказы: отмена требует подтверждения и в
     });
 
     await test.step('check: Остаток вернулся на склад', async () => {
-        await expect(shop.productStock(world.product.id)).toHaveText(
-            `В наличии: ${world.product.stock}`,
-        );
+        await expect(shop.productStock(world.product.id)).toHaveText('В наличии: 1');
+    });
+
+    await test.step('check: Добавление снова доступно', async () => {
+        await expect(shop.addToCartButton(world.product.id)).toBeEnabled();
     });
 });

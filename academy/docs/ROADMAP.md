@@ -6,8 +6,8 @@
 |---|---|---|---|
 | 1 | JS: const/let, объекты, массивы, функции, Promise | Покупка без промокода в js-wdio/tests/11-full-price.spec.js | Объясняешь каждую строку, пишешь свой Page Object |
 | 2 | WebdriverIO/Mocha: hooks, локаторы, ожидания, Allure | Позитивный и негативный вход, корзина, один тест на сохранение | Нет слепых пауз и пустых зелёных проверок |
-| 3 | TS: типы, интерфейсы, Locator; Playwright Test | Те же 10 E2E и упражнение 11 в ts-playwright/tests | typecheck проходит; понимаешь fixtures и изоляцию context |
-| 4 | Python: функции, классы, dict/list, with, pytest | Те же 10 E2E и упражнение 11 в python-playwright/tests | Отличаешь fixture от test; параметризуешь валидацию |
+| 3 | TS: типы, интерфейсы, Locator; Playwright Test | Те же 20 E2E в ts-playwright/tests | typecheck проходит; понимаешь fixtures и изоляцию context |
+| 4 | Python: функции, классы, dict/list, with, pytest | Те же 20 E2E в python-playwright/tests | Отличаешь fixture от test; параметризуешь валидацию |
 | 5 | HTTP/REST, httpx, JSON, статусы и контракты | `backend-api-tests/tests/api/test_http_api.py` | Проверяешь статусы, схемы, валидацию, права и бизнес-сценарии |
 | 6 | SQL/PostgreSQL: WHERE/JOIN/GROUP BY, FK, транзакции и блокировки | `backend-api-tests/tests/backend/database/` | Проверяешь запись данных, ограничения и конкурентную покупку |
 | 7 | Redis: ключи, TTL, сессии и корзина | `backend-api-tests/tests/backend/redis/` | Проверяешь свои ключи и согласованность с API |
@@ -28,6 +28,6 @@
 - ID заказа в SQL/API — аналог проверки связанных сущностей CRM.
 - Кейс → действие → доказательство результата остаётся одинаковым на всех трёх языках.
 
-Не учи два браузерных стека одновременно. Сначала разбери 10 кейсов и реализуй упражнение на одном, затем перенеси их на следующий и сравни строки.
+Не учи два браузерных стека одновременно. Сначала разбери кейсы на одном, затем перенеси их на следующий и сравни строки.
 
 Page Object для всех разделов и трёх стеков: [PAGE-OBJECTS.md](PAGE-OBJECTS.md).

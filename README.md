@@ -7,7 +7,7 @@
 - **UI:** сценарии магазина на WebdriverIO, Playwright Test и Python Playwright.
 - **HTTP API:** контракты, валидация, авторизация, каталог, корзина, заказы и идемпотентность.
 - **Backend-интеграции:** PostgreSQL, Redis, Kafka, worker и gRPC.
-- **Сквозной сценарий:** заказ проходит от HTTP-запросов до асинхронной оплаты.
+- **Сквозные сценарии** проверяют оплату, скидки, повторные запросы и возврат остатков после отмены.
 
 Приложение — демонстрационный магазин QA Market. Тестовый стенд не предназначен для production.
 
@@ -34,18 +34,20 @@ sh scripts/dc.sh up -d --build
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.lock.txt
+.venv/bin/python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. shop/proto/inventory.proto
 ```
 
 Запусти полный интеграционный набор:
 
 ```sh
 cd academy/backend-api-tests
-../../.venv/bin/python -m pytest
+../../.venv/bin/python -m pytest -n 2 -m regression
 ```
 
 Запуск по областям:
 
 ```sh
+../../.venv/bin/python -m pytest -m smoke
 ../../.venv/bin/python -m pytest -m api
 ../../.venv/bin/python -m pytest -m 'grpc or postgres or sql or redis or kafka'
 ../../.venv/bin/python -m pytest -m e2e

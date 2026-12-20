@@ -3,8 +3,6 @@ const tracks = {
     title: "JavaScript + WebdriverIO",
     folder: "js-wdio",
     start: "npm run test:js",
-    practice: "npm run practice:js",
-    file: "01–20",
     cwd: "qa-platform/academy",
     setup: "npm ci",
     syntax:
@@ -16,8 +14,6 @@ const tracks = {
     title: "TypeScript + Playwright Test",
     folder: "ts-playwright",
     start: "npm run typecheck\nnpm run test:ts",
-    practice: "npm run practice:ts",
-    file: "11-practice.spec.ts",
     cwd: "qa-platform/academy",
     setup: "npm ci\nnpx playwright install chromium",
     syntax:
@@ -29,8 +25,6 @@ const tracks = {
     title: "Python + Playwright + pytest",
     folder: "python-playwright",
     start: "../../.venv/bin/python -m pytest",
-    practice: "../../.venv/bin/python -m pytest tests/test_11_practice.py",
-    file: "test_11_practice.py",
     cwd: "qa-platform/academy/python-playwright",
     setup:
       "Из qa-platform:\npython3 -m venv .venv\n.venv/bin/python -m pip install -r requirements.lock.txt\n.venv/bin/python -m playwright install chromium",
@@ -94,7 +88,8 @@ function updateProgress() {
         .length,
     0,
   );
-  document.querySelector("#progress").textContent = `Разобрано: ${total} / 40`;
+  document.querySelector("#progress").textContent =
+    `Разобрано: ${total} / ${Object.keys(tracks).length * cases.length}`;
 }
 function list(items) {
   const el = node("ol", null, "case-list");
@@ -190,10 +185,7 @@ function render() {
 
   const term = node("div", null, "terminal");
   term.append(
-    node(
-      "strong",
-      selected === "js" ? "20 готовых E2E" : "10 готовых E2E + 1 упражнение",
-    ),
+    node("strong", casesFor(selected).length + " готовых E2E"),
     node(
       "p",
       "Рабочая папка: " +
@@ -216,19 +208,7 @@ function render() {
   };
   term.append(copy);
   term.append(
-    node(
-      "p",
-      selected === "js"
-        ? "Практика JS · задания 01–20"
-        : "Упражнение: " + track.folder + "/tests/" + track.file,
-    ),
-    node("pre", track.practice),
-    node(
-      "p",
-      selected === "js"
-        ? "Реши задания по шагам ниже и сравни с файлами в js-wdio/tests. Отдельный запуск каждого решения есть в academy/docs/WDIO-PRACTICE.md."
-        : "В упражнении покупка без промокода. Замени TODO на действия и проверки, затем убери skip. До этого упражнение пропущено, а не пройдено. Ожидаются: товар в корзине, верная сумма, статус new и сумма заказа без скидки.",
-    ),
+    node("p", "Решения 01–20 находятся в " + track.folder + "/tests/."),
   );
   content.append(term);
   const example = node("details");
@@ -242,7 +222,7 @@ function render() {
   search.placeholder = "Найти сценарий или тему";
   search.setAttribute("aria-label", "Поиск по учебным сценариям");
   content.append(search);
-  const count = node("p", "10 сценариев", "status-line");
+  const count = node("p", "", "status-line");
   count.setAttribute("role", "status");
   content.append(count);
   const container = node("div");
@@ -317,7 +297,7 @@ function render() {
   content.append(
     node(
       "p",
-      "Рекомендуемый порядок: JS → TS → Python. В JS задания 01–10 расширяют базовые сценарии TS и Python. Задания 11–20 посвящены практике WebdriverIO.",
+      "Сравни один и тот же номер в JS, TS и Python. Обрати внимание на подготовку данных и ожидания.",
       "notice",
     ),
   );

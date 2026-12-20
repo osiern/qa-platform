@@ -1,4 +1,5 @@
 import { test, expect } from '../fixture.js';
+import login from '../shared/login.js';
 import openShop from '../shared/openShop.js';
 
 // project: QA Market
@@ -8,7 +9,10 @@ import openShop from '../shared/openShop.js';
 // team: Academy
 // env: local
 
-test('Авторизация: неверный пароль не открывает аккаунт', async ({ shop, world }) => {
+test('Авторизация: повторная регистрация, неверный пароль и успешный вход', async ({
+    shop,
+    world,
+}) => {
     const DATA = {
         password: 'Wrong-password-123',
         error: 'Неверный email или пароль',
@@ -20,6 +24,22 @@ test('Авторизация: неверный пароль не открыва�
         await shop.enterEmail(world.user.email);
     });
 
+    await test.step('it: Ввести другой пароль', async () => {
+        await shop.enterPassword('Other-study-456');
+    });
+
+    await test.step('it: Нажать «Зарегистрироваться»', async () => {
+        await shop.register();
+    });
+
+    await test.step('check: Email уже зарегистрирован', async () => {
+        await expect(shop.message).toHaveText('Email уже зарегистрирован');
+    });
+
+    await test.step('check: Форма входа осталась открыта', async () => {
+        await expect(shop.authPanel).toBeVisible();
+    });
+
     await test.step('it: Ввести неверный пароль', async () => {
         await shop.enterPassword(DATA.password);
     });
@@ -28,7 +48,7 @@ test('Авторизация: неверный пароль не открыва�
         await shop.submitLogin();
     });
 
-    await test.step(`check: Показана общая ошибка «${DATA.error}»`, async () => {
+    await test.step('check: Показана общая ошибка «Неверный email или пароль»', async () => {
         await expect(shop.message).toHaveText(DATA.error);
     });
 
@@ -39,4 +59,5 @@ test('Авторизация: неверный пароль не открыва�
     await test.step('check: Пользователь не авторизован', async () => {
         await expect(shop.identity).toHaveCount(0);
     });
+    await login(shop, world);
 });

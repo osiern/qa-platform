@@ -1,6 +1,6 @@
 # 10 E2E для подготовки к собеседованию
 
-Это учебная подборка тем, которые чаще всего разбирают на собеседовании AQA, а не рейтинг вопросов конкретных работодателей. Тесты оформлены по шаблону рабочего проекта fleet-autotests: метаданные в шапке, `describe('Раздел: сценарий')`, `DATA`, шаги pre/it/auto/check и общие шаги в `shared/`. Общие 10 сценариев реализованы в JS, TS и Python. Команды: `npm run test:js`, `npm run test:ts` из academy; Python — `../../.venv/bin/python -m pytest` из academy/python-playwright. Для JS доступны [все 20 задач](WDIO-PRACTICE.md).
+Это учебная подборка тем, которые чаще всего разбирают на собеседовании AQA, а не рейтинг вопросов конкретных работодателей. Тесты оформлены по шаблону рабочего проекта fleet-autotests: метаданные в шапке, `describe('Раздел: сценарий')`, `DATA`, шаги pre/it/auto/check и общие шаги в `shared/`. Все 20 сценариев реализованы в JS, TS и Python. Команды: `npm run test:js`, `npm run test:ts` из academy; Python — `../../.venv/bin/python -m pytest` из academy/python-playwright. [Шаги и файлы всех сценариев](CASES.md).
 
 ## 01. Авторизация: вход, сохранение сессии после обновления и выход
 
@@ -72,7 +72,7 @@
 - Как искать причину падения: данные, запрос, интерфейс, ожидание, селектор.
 - Что изменится при параллельном запуске и как уникальные данные предотвращают конфликты.
 
-Сначала попробуй написать сценарий по названию и условиям. Затем сравни с готовым решением. Начни с [покупки без скидки](LESSON-01.md).
+Сначала попробуй написать сценарий по названию и условиям. Затем сравни с готовым решением. Начни с [покупки без скидки](WDIO-PRACTICE.md#11).
 
 ## Почему в десятке именно эти сценарии
 
@@ -92,6 +92,16 @@
 | `08-checkout-address-validation.spec.js` | `08-checkout-address-validation.spec.ts` | `test_08_checkout_address_validation.py` |
 | `09-async-payment.spec.js` | `09-async-payment.spec.ts` | `test_09_async_payment.py` |
 | `10-cancel-order.spec.js` | `10-cancel-order.spec.ts` | `test_10_cancel_order.py` |
+| `11-full-price.spec.js` | `11-full-price.spec.ts` | `test_11_full_price.py` |
+| `12-guest-access.spec.js` | `12-guest-access.spec.ts` | `test_12_guest_access.py` |
+| `13-keyboard-search.spec.js` | `13-keyboard-search.spec.ts` | `test_13_keyboard_search.py` |
+| `14-combined-filters.spec.js` | `14-combined-filters.spec.ts` | `test_14_combined_filters.py` |
+| `15-details-focus.spec.js` | `15-details-focus.spec.ts` | `test_15_details_focus.py` |
+| `16-favorites.spec.js` | `16-favorites.spec.ts` | `test_16_favorites.py` |
+| `17-profile-boundaries.spec.js` | `17-profile-boundaries.spec.ts` | `test_17_profile_boundaries.py` |
+| `18-cart-lines.spec.js` | `18-cart-lines.spec.ts` | `test_18_cart_lines.py` |
+| `19-coupon-rejection.spec.js` | `19-coupon-rejection.spec.ts` | `test_19_coupon_rejection.py` |
+| `20-order-filter.spec.js` | `20-order-filter.spec.ts` | `test_20_order_filter.py` |
 
 Playwright и pytest не требуют разбивать сценарий на отдельные зависимые тесты. В них один E2E остаётся одним test, шаги видны в отчёте. В WebdriverIO каждый шаг — отдельный it, поэтому включён bail. Python использует snake_case и sync API, TypeScript — async/await и Locator.
 

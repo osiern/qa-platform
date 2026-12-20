@@ -12,12 +12,12 @@ import searchOwnProducts from '../shared/searchOwnProducts.js';
 // team: Academy
 // env: local
 
-// Деньги в копейках и целых числах: округление вниз, как на сервере.
-const discounted = (price: number) => String(Math.floor((price * 90) / 100));
+test.use({ productOptions: [[{ price: 123401 }], { scope: 'test' }] });
 
-test('Заказы: покупка со скидкой 10% по промокоду', async ({ shop, world }) => {
+test('Заказы: пересчёт скидки и округление до копейки', async ({ shop, world }) => {
     const DATA = {
         coupon: 'SAVE10',
+        expected: 333182,
         address: 'Самара, Учебная улица, 10',
     };
 
@@ -26,7 +26,7 @@ test('Заказы: покупка со скидкой 10% по промокод
     await searchOwnProducts(shop, world);
     await addProductToCart(shop, world);
 
-    await test.step(`it: Ввести промокод «${DATA.coupon}»`, async () => {
+    await test.step('it: Ввести промокод «SAVE10»', async () => {
         await shop.enterCoupon(DATA.coupon);
     });
 
@@ -37,17 +37,25 @@ test('Заказы: покупка со скидкой 10% по промокод
     await test.step('check: Сумма к оплате уменьшилась на 10%', async () => {
         await expect(shop.discountTotal).toHaveAttribute(
             'data-cents',
-            discounted(world.product.price),
+            String(Math.floor((world.product.price * 90) / 100)),
         );
     });
 
+    await test.step('it: Изменить количество на 3', async () => {
+        await shop.changeQuantity(world.product.id, 3);
+    });
+
+    await test.step('check: Количество обновлено', async () => {
+        await expect(shop.message).toHaveText('Количество обновлено');
+    });
+
+    await test.step('check: Скидка пересчитана на всю сумму', async () => {
+        await expect(shop.discountTotal).toHaveAttribute('data-cents', String(DATA.expected));
+    });
     await placeOrder(shop, DATA.address);
 
     await test.step('check: Сумма заказа совпадает с суммой со скидкой', async () => {
-        await expect(shop.orderTotal).toHaveAttribute(
-            'data-cents',
-            discounted(world.product.price),
-        );
+        await expect(shop.orderTotal).toHaveAttribute('data-cents', String(DATA.expected));
     });
 
     await test.step('it: Открыть корзину', async () => {

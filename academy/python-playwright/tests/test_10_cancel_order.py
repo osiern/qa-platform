@@ -1,4 +1,5 @@
 import allure
+import pytest
 from playwright.sync_api import expect
 
 from shared.add_product_to_cart import add_product_to_cart
@@ -15,10 +16,10 @@ from shared.search_own_products import search_own_products
 # env: local
 
 
-@allure.title('Заказы: отмена требует подтверждения и возвращает остаток')
+@allure.title('Заказы: отмена и возврат последней единицы на склад')
+@pytest.mark.parametrize('product_options', [[{'stock': 1}]], indirect=True)
 def test_10(shop, world):
     DATA = {'address': 'Самара, Учебная улица, 10'}
-    product = world['product']
 
     open_shop(shop)
     login(shop, world)
@@ -32,9 +33,11 @@ def test_10(shop, world):
     with allure.step('it: Нажать «Найти», чтобы перечитать остаток'):
         shop.submit_search()
 
-    # Без этой проверки финальная «остаток вернулся» прошла бы и на старых данных.
-    with allure.step('check: Остаток уменьшился на купленную единицу'):
-        expect(shop.product_stock(product['id'])).to_have_text(f"В наличии: {product['stock'] - 1}")
+    with allure.step('check: Остаток исчерпан'):
+        expect(shop.product_stock(world['product']['id'])).to_have_text('Нет в наличии')
+
+    with allure.step('check: Добавление заблокировано'):
+        expect(shop.add_to_cart_button(world['product']['id'])).to_be_disabled()
 
     with allure.step('it: Открыть заказы'):
         shop.open_orders()
@@ -70,4 +73,7 @@ def test_10(shop, world):
         shop.submit_search()
 
     with allure.step('check: Остаток вернулся на склад'):
-        expect(shop.product_stock(product['id'])).to_have_text(f"В наличии: {product['stock']}")
+        expect(shop.product_stock(world['product']['id'])).to_have_text('В наличии: 1')
+
+    with allure.step('check: Добавление снова доступно'):
+        expect(shop.add_to_cart_button(world['product']['id'])).to_be_enabled()

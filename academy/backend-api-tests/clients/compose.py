@@ -13,9 +13,7 @@ class Compose:
         with allure.step('docker compose ' + ' '.join(args)):
             result = subprocess.run(['sh', 'scripts/dc.sh', *args], cwd=ROOT, capture_output=True,
                                     text=True, timeout=timeout)
-            allure.attach(result.stdout[-5000:] + result.stderr[-2000:], name='output',
-                          attachment_type=allure.attachment_type.TEXT)
-        assert result.returncode == 0, result.stderr
+        assert result.returncode == 0
         return result.stdout
 
     def services(self) -> dict[str, dict]:

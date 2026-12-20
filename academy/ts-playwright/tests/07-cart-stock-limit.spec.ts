@@ -11,11 +11,7 @@ import searchOwnProducts from '../shared/searchOwnProducts.js';
 // team: Academy
 // env: local
 
-// Остаток товара — 10 шт. Сервер отвечает 409 на количество 11.
-test('Корзина: количество больше остатка отклоняется, корзина сохраняется', async ({
-    shop,
-    world,
-}) => {
+test('Корзина: лимит остатка и синхронизация вкладок', async ({ shop, world }) => {
     const DATA = { quantity: 3 };
 
     await openShop(shop);
@@ -23,7 +19,7 @@ test('Корзина: количество больше остатка откл�
     await searchOwnProducts(shop, world);
     await addProductToCart(shop, world);
 
-    await test.step(`it: Изменить количество на ${DATA.quantity}`, async () => {
+    await test.step('it: Изменить количество на 3', async () => {
         await shop.changeQuantity(world.product.id, DATA.quantity);
     });
 
@@ -31,7 +27,7 @@ test('Корзина: количество больше остатка откл�
         await expect(shop.message).toHaveText('Количество обновлено');
     });
 
-    await test.step(`check: Сумма равна цене ${DATA.quantity} шт.`, async () => {
+    await test.step('check: Сумма равна цене 3 шт.', async () => {
         await expect(shop.cartTotal).toHaveAttribute(
             'data-cents',
             String(world.product.price * DATA.quantity),
@@ -46,7 +42,7 @@ test('Корзина: количество больше остатка откл�
         await expect(shop.message).toHaveText('Недостаточно товара');
     });
 
-    await test.step(`check: В поле вернулось сохранённое количество ${DATA.quantity}`, async () => {
+    await test.step('check: В поле вернулось сохранённое количество 3', async () => {
         await expect(shop.quantityInput(world.product.id)).toHaveValue(String(DATA.quantity));
     });
 
@@ -58,7 +54,45 @@ test('Корзина: количество больше остатка откл�
         await shop.openCart();
     });
 
-    await test.step(`check: После обновления в корзине ${DATA.quantity} шт.`, async () => {
+    await test.step('check: После обновления в корзине 3 шт.', async () => {
         await expect(shop.quantityInput(world.product.id)).toHaveValue(String(DATA.quantity));
+    });
+
+    const tab = await test.step('it: Открыть магазин в новой вкладке', () => shop.openNewTab());
+
+    await test.step('check: Сессия доступна в новой вкладке', async () => {
+        await expect(tab.identity).toHaveText(world.user.email);
+    });
+
+    await test.step('it: Открыть корзину', async () => {
+        await tab.openCart();
+    });
+
+    await test.step('it: Изменить количество на 2', async () => {
+        await tab.changeQuantity(world.product.id, 2);
+    });
+
+    await test.step('check: Количество обновлено', async () => {
+        await expect(tab.message).toHaveText('Количество обновлено');
+    });
+
+    await test.step('it: Закрыть новую вкладку', async () => {
+        await tab.page.close();
+    });
+
+    await test.step('it: Обновить страницу', async () => {
+        await shop.refresh();
+    });
+
+    await test.step('it: Открыть корзину', async () => {
+        await shop.openCart();
+    });
+
+    await test.step('check: В исходной вкладке две единицы', async () => {
+        await expect(shop.quantityInput(world.product.id)).toHaveValue('2');
+    });
+
+    await test.step('check: Сумма удвоилась', async () => {
+        await expect(shop.cartTotal).toHaveAttribute('data-cents', String(world.product.price * 2));
     });
 });

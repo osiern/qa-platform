@@ -12,9 +12,30 @@ from shared.open_shop import open_shop
 # env: local
 
 
-@allure.title('Авторизация: вход, сохранение сессии после обновления и выход')
+@allure.title('Авторизация: маска пароля, сессия и выход')
 def test_01(shop, world):
     open_shop(shop)
+
+    with allure.step('it: Ввести пароль'):
+        shop.enter_password(world['user']['password'])
+
+    with allure.step('check: Пароль скрыт'):
+        expect(shop.password_input).to_have_attribute('type', 'password')
+
+    with allure.step('it: Включить «Показать пароль»'):
+        shop.set_password_visible(True)
+
+    with allure.step('check: Пароль открыт'):
+        expect(shop.password_input).to_have_attribute('type', 'text')
+
+    with allure.step('it: Скрыть пароль'):
+        shop.set_password_visible(False)
+
+    with allure.step('check: Снова включена маска'):
+        expect(shop.password_input).to_have_attribute('type', 'password')
+
+    with allure.step('check: Введённое значение сохранено'):
+        expect(shop.password_input).to_have_value(world['user']['password'])
     login(shop, world)
 
     with allure.step('it: Открыть профиль'):

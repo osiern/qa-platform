@@ -1,5 +1,14 @@
 name: QA platform tests (JS, TS and Python)
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      backend_suite:
+        description: Backend test selection
+        type: choice
+        options: [regression, smoke]
+        default: regression
 jobs:
   browser-tests:
     runs-on: ubuntu-latest
@@ -52,10 +61,26 @@ jobs:
       - name: Run Python E2E
         working-directory: academy/python-playwright
         run: python -m pytest
+      - uses: actions/cache/restore@v4
+        if: always()
+        with:
+          path: .backend-history
+          key: backend-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: backend-${{ github.sha }}-
       - name: Run Python backend and API integration tests
         if: always()
         working-directory: academy/backend-api-tests
-        run: python -m pytest
+        env:
+          BACKEND_SUITE: ${{ inputs.backend_suite || 'regression' }}
+        run: python -m pytest -n 2 -m "$BACKEND_SUITE" --junitxml=../artifacts/backend.xml
+      - name: Compare backend outcomes for this revision
+        if: always() && hashFiles('academy/artifacts/backend.xml') != ''
+        run: python academy/backend-api-tests/stability.py academy/artifacts/backend.xml .backend-history/results.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('.backend-history/results.json') != ''
+        with:
+          path: .backend-history
+          key: backend-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Generate Allure (including failed tests)
         if: always()
         working-directory: academy

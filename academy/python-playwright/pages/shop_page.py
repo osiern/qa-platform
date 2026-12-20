@@ -166,6 +166,38 @@ class ShopPage:
 
     # Корзина и оформление
     @property
+    def cart_count(self) -> Locator:
+        return self.page.locator('#cart-count')
+
+    @property
+    def cart_section(self) -> Locator:
+        return self.page.locator('#cart')
+
+    @property
+    def orders_section(self) -> Locator:
+        return self.page.locator('#orders')
+
+    @property
+    def profile_section(self) -> Locator:
+        return self.page.locator('#profile')
+
+    @property
+    def preview_dialog(self) -> Locator:
+        return self.page.locator('#preview')
+
+    @property
+    def preview_address(self) -> Locator:
+        return self.page.frame_locator('#preview iframe').locator('#delivery-address')
+
+    @property
+    def preview_total(self) -> Locator:
+        return self.page.frame_locator('#preview iframe').locator('#total')
+
+    @property
+    def order_address(self) -> Locator:
+        return self.page.get_by_test_id('order-address')
+
+    @property
     def cart_total(self) -> Locator:
         return self.page.get_by_test_id('cart-total')
 
@@ -284,10 +316,10 @@ class ShopPage:
         return self.product(entity_id).get_by_role('button', name='В корзину', exact=True)
 
     def add_favorite_button(self, entity_id: int) -> Locator:
-        return self.product(entity_id).get_by_role('button', name='В избранное', exact=True)
+        return self.product(entity_id).get_by_title('В избранное', exact=True)
 
     def remove_favorite_button(self, entity_id: int) -> Locator:
-        return self.product(entity_id).get_by_role('button', name='Убрать из избранного', exact=True)
+        return self.product(entity_id).get_by_title('Убрать из избранного', exact=True)
 
     def quantity_input(self, entity_id: int) -> Locator:
         return self.cart_row(entity_id).get_by_role('spinbutton')
@@ -431,6 +463,20 @@ class ShopPage:
     def set_password_visible(self, enabled: bool) -> None:
         self.show_password_checkbox.set_checked(enabled)
 
+
+    def open_new_tab(self) -> 'ShopPage':
+        tab = ShopPage(self.page.context.new_page(), self.base_url)
+        tab.open()
+        return tab
+
+    def open_preview(self) -> None:
+        self.order_card.get_by_role('button', name='Предпросмотр').click()
+
+    def close_preview(self) -> None:
+        self.preview_dialog.get_by_role('button', name='Закрыть').click()
+
+    def submit_search_by_enter(self) -> None:
+        self.search_input.press('Enter')
 
     def open(self) -> None:
         self.page.goto(self.base_url)

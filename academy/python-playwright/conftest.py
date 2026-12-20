@@ -37,7 +37,12 @@ def product_count(request):
 
 
 @pytest.fixture
-def world(product_count):
+def product_options(request):
+    return getattr(request, 'param', [])
+
+
+@pytest.fixture
+def world(product_count, product_options):
     user = {'email': f'academy-{uuid4().hex}@example.test', 'password': 'Study-password-123'}
     user_id = None
     products, tokens = [], []
@@ -55,8 +60,9 @@ def world(product_count):
                     'name': f'{prefix} {index + 1}', 'category': 'accessories',
                     'price': 123400 + index * 10000, 'stock': 10,
                     'description': 'Изолированный товар для одного сценария',
+                    **(product_options[index] if index < len(product_options) else {}),
                 }, admin['token']))
-        yield {'user': user, 'product': products[0], 'products': products, 'searchPrefix': prefix}
+        yield {'user': user, 'product': products[0] if products else None, 'products': products, 'searchPrefix': prefix}
     finally:
         store = redis.Redis.from_url(REDIS_URL, decode_responses=True)
         try:

@@ -18,12 +18,12 @@ class Cache:
         self.redis.close()
 
     def get(self, key: str) -> str | None:
-        with allure.step(f'Redis GET {key[:40]}'):
+        with allure.step(f'Redis GET {key.split(":")[0]}'):
             return self.redis.get(key)
 
     def ttl(self, key: str) -> int:
         # -2 — ключа нет, -1 — ключ без срока жизни, иначе секунды до удаления.
-        with allure.step(f'Redis TTL {key[:40]}'):
+        with allure.step(f'Redis TTL {key.split(":")[0]}'):
             return self.redis.ttl(key)
 
     def type(self, key: str) -> str:

@@ -25,6 +25,12 @@ test('Каталог: сортировка товаров по возраста�
         await shop.waitForProductIds([...world.products].reverse().map((product) => product.id));
     });
 
+    await test.step('check: Цены идут по убыванию', async () => {
+        expect(await shop.productPrices()).toEqual(
+            world.products.map((p) => p.price).sort((a, b) => b - a),
+        );
+    });
+
     await test.step('it: Выбрать сортировку «Сначала дешевле»', async () => {
         await shop.sortProductsByPriceAscending();
     });

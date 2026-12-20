@@ -1,7 +1,11 @@
 """Inventory gRPC contract, authorization and error behavior."""
+from contextlib import closing
+
 import allure
 import grpc
 import pytest
+
+from clients.inventory import InventoryClient
 
 pytestmark = [pytest.mark.grpc, allure.feature('gRPC inventory')]
 
@@ -10,19 +14,19 @@ pytestmark = [pytest.mark.grpc, allure.feature('gRPC inventory')]
 def test_get_stock_matches_database(inventory, user, make_product, db):
     product = make_product(stock=7)
 
-    reply = inventory.get_stock(product['id'], token=user.token)
+    reply = inventory.get_stock(product.id, token=user.token)
 
-    assert (reply.product_id, reply.available) == (product['id'], 7)
-    assert reply.available == db.scalar('SELECT stock FROM products WHERE id=%s', (product['id'],))
+    assert (reply.product_id, reply.available) == (product.id, 7)
+    assert reply.available == db.scalar('SELECT stock FROM products WHERE id=%s', (product.id,))
 
 
 @allure.title('gRPC видит списание остатка после заказа через HTTP')
 def test_stock_decreases_after_order(inventory, user, make_product):
     product = make_product(stock=5)
-    user.put_cart(product['id'], 2)
+    user.put_cart(product.id, 2)
     user.create_order('Самара, Учебная улица, 10')
 
-    assert inventory.get_stock(product['id'], token=user.token).available == 3
+    assert inventory.get_stock(product.id, token=user.token).available == 3
 
 
 @allure.title('Ошибки: код статуса — часть контракта, как HTTP-код')
@@ -56,43 +60,47 @@ def test_logout_invalidates_grpc(inventory, user, product):
     user.logout()
 
     with pytest.raises(grpc.RpcError) as error:
-        inventory.get_stock(product['id'], token=token)
+        inventory.get_stock(product.id, token=token)
 
     assert error.value.code() == grpc.StatusCode.UNAUTHENTICATED
 
 
-@allure.title('Deadline: клиент сам ограничивает время ожидания ответа')
-def test_deadline_exceeded():
-    # Микросекундный timeout на живом сервере нестабилен: прогретый канал иногда успевает.
-    # Детерминированно: сервер не отвечает (порт закрыт), wait_for_ready ждёт до deadline.
-    from shop.proto import inventory_pb2, inventory_pb2_grpc
-
-    with grpc.insecure_channel('127.0.0.1:1') as channel:
-        stub = inventory_pb2_grpc.InventoryStub(channel)
+@pytest.mark.parametrize('wait,code', [
+    (True, grpc.StatusCode.DEADLINE_EXCEEDED),
+    (False, grpc.StatusCode.UNAVAILABLE),
+])
+def test_unavailable_inventory(wait, code):
+    with closing(InventoryClient('127.0.0.1:1')) as client:
         with pytest.raises(grpc.RpcError) as error:
-            stub.GetStock(inventory_pb2.StockRequest(product_id=1), timeout=0.5, wait_for_ready=True)
-
-    assert error.value.code() == grpc.StatusCode.DEADLINE_EXCEEDED
-
-
-@allure.title('Без wait_for_ready недоступный сервер — сразу UNAVAILABLE, а не ожидание')
-def test_unavailable_without_wait():
-    from shop.proto import inventory_pb2, inventory_pb2_grpc
-
-    with grpc.insecure_channel('127.0.0.1:1') as channel:
-        stub = inventory_pb2_grpc.InventoryStub(channel)
-        with pytest.raises(grpc.RpcError) as error:
-            stub.GetStock(inventory_pb2.StockRequest(product_id=1), timeout=5)
-
-    assert error.value.code() == grpc.StatusCode.UNAVAILABLE
+            client.get_stock(1, timeout=0.5, wait_for_ready=wait)
+    assert error.value.code() == code
 
 
-@allure.title('Protobuf: незаданное поле равно значению по умолчанию, а не None')
-def test_protobuf_defaults():
+@pytest.mark.parametrize('header,scheme', [('x-auth', 'Bearer'), ('authorization', 'Basic')])
+def test_invalid_metadata(inventory, user, product, header, scheme):
     from shop.proto import inventory_pb2
 
-    request = inventory_pb2.StockRequest()
+    request = inventory_pb2.StockRequest(product_id=product.id)
+    with pytest.raises(grpc.RpcError) as error:
+        inventory.stub.GetStock(request, metadata=[(header, f'{scheme} {user.token}')], timeout=5)
+    assert error.value.code() == grpc.StatusCode.UNAUTHENTICATED
 
-    assert request.product_id == 0
-    assert request.SerializeToString() == b''
-    assert inventory_pb2.StockRequest.FromString(inventory_pb2.StockRequest(product_id=150).SerializeToString()).product_id == 150
+
+def test_inactive_product_hidden_in_both_protocols(inventory, user, product, db):
+    db.execute('UPDATE products SET active=false WHERE id=%s', (product.id,))
+    assert user.product(product.id).status_code == 404
+    with pytest.raises(grpc.RpcError) as error:
+        inventory.get_stock(product.id, token=user.token)
+    assert error.value.code() == grpc.StatusCode.NOT_FOUND
+
+
+def test_inventory_wire_contract():
+    from shop.proto import inventory_pb2
+    from google.protobuf.descriptor import FieldDescriptor
+
+    method = inventory_pb2.DESCRIPTOR.services_by_name['Inventory'].methods_by_name['GetStock']
+    assert method.full_name == 'inventory.Inventory.GetStock'
+    assert not method.client_streaming and not method.server_streaming
+    assert method.input_type.fields_by_number[1].type == FieldDescriptor.TYPE_INT64
+    assert method.output_type.fields_by_number[1].type == FieldDescriptor.TYPE_INT64
+    assert method.output_type.fields_by_number[2].type == FieldDescriptor.TYPE_INT32

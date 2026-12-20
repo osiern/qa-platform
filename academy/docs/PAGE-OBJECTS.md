@@ -85,7 +85,6 @@ expect(shop.cart_row(world['product']['id'])).to_be_visible()
 | Заказы | filterOrdersByStatus, refreshOrders, requestCancellation, keepOrder, confirmCancellation, payOrder | filter_orders_by_status, refresh_orders, request_cancellation, keep_order, confirm_cancellation, pay_order |
 | Профиль | enterProfileName, saveProfile | enter_profile_name, save_profile |
 
-Не все эти действия входят в готовую десятку: дополнительные методы нужны для 20 заданий со страницы «Что проверить».
 
 ## Как проверять результат
 
@@ -122,4 +121,4 @@ expect(shop.cart_row(world['product']['id'])).to_be_visible()
 
 В JS хелпер вызывается прямо в `describe` и только регистрирует шаги. Поэтому `world` читается внутри шагов, а не при вызове: объект заполняется в pre. В TS и Python хелпер — обычная функция с `test.step` / `allure.step`, она выполняется сразу.
 
-В самостоятельном упражнении 11 вход и корзину напиши сам. В [решениях JS](WDIO-PRACTICE.md) используются общие шаги. В конце подборки есть карта методов ShopPage.
+В [решениях JS](WDIO-PRACTICE.md) используются общие шаги. В конце подборки есть карта методов ShopPage.

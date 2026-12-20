@@ -28,6 +28,9 @@ def test_04(shop, world):
     with allure.step('auto: Дождаться обратного порядка'):
         shop.wait_for_product_ids([product['id'] for product in reversed(products)])
 
+    with allure.step('check: Цены идут по убыванию'):
+        assert shop.product_prices() == sorted((p['price'] for p in products), reverse=True)
+
     with allure.step('it: Выбрать сортировку «Сначала дешевле»'):
         shop.sort_products_by_price_ascending()
 

@@ -22,7 +22,6 @@ class Db:
 
     def all(self, sql: str, params: tuple = ()) -> list[dict]:
         with allure.step(f'SQL: {_short(sql)}'):
-            allure.attach(f'{sql}\n-- params: {params}', name='sql', attachment_type=allure.attachment_type.TEXT)
             return self.connection.execute(sql, params).fetchall()
 
     def one(self, sql: str, params: tuple = ()) -> dict | None:

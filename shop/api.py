@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from shop.db import Session, User, Product, Order, OrderItem, Outbox
 from shop.security import cache, hash_password, verify_password, session_user
 from shop.settings import SESSION_TTL
+from shop.responses import Account, Basket, CatalogProduct, Payment, Purchase, SessionInfo
 
 
 def fail(status, message):
@@ -125,7 +126,7 @@ def health():
     return {'status': 'ok'}
 
 
-@app.post('/api/users', status_code=201)
+@app.post('/api/users', status_code=201, response_model=Account)
 def register(body: Credentials):
     try:
         with Session.begin() as db:
@@ -138,7 +139,7 @@ def register(body: Credentials):
         fail(409, 'Email уже зарегистрирован')
 
 
-@app.post('/api/login')
+@app.post('/api/login', response_model=SessionInfo)
 def login(body: Credentials):
     with Session() as db:
         user = db.scalar(select(User).where(User.email == body.email))
@@ -154,12 +155,12 @@ def logout(user=Depends(current_user), authorization: str = Header()):
     cache.delete('session:' + authorization[7:])
 
 
-@app.get('/api/me')
+@app.get('/api/me', response_model=Account)
 def me(user=Depends(current_user)):
     return user_view(user)
 
 
-@app.patch('/api/me')
+@app.patch('/api/me', response_model=Account)
 def profile(body: Profile, user=Depends(current_user)):
     with Session.begin() as db:
         stored = db.get(User, user.id)
@@ -167,7 +168,7 @@ def profile(body: Profile, user=Depends(current_user)):
         return user_view(stored)
 
 
-@app.get('/api/products')
+@app.get('/api/products', response_model=list[CatalogProduct])
 def products(q: str = '', category: str = '', sort: str = Query('id', pattern='^(id|price_asc|price_desc)$'),
              offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100)):
     with Session() as db:
@@ -180,7 +181,7 @@ def products(q: str = '', category: str = '', sort: str = Query('id', pattern='^
         return [product_view(p) for p in db.scalars(query.order_by(ordering, Product.id).offset(offset).limit(limit))]
 
 
-@app.get('/api/products/{pid}')
+@app.get('/api/products/{pid}', response_model=CatalogProduct)
 def product(pid: int):
     with Session() as db:
         p = db.get(Product, pid)
@@ -189,7 +190,7 @@ def product(pid: int):
         return product_view(p)
 
 
-@app.post('/api/admin/products', status_code=201)
+@app.post('/api/admin/products', status_code=201, response_model=CatalogProduct)
 def create_product(body: ProductInput, user=Depends(admin)):
     with Session.begin() as db:
         p = Product(**body.model_dump())
@@ -202,7 +203,7 @@ def cart_key(uid):
     return f'cart:{uid}'
 
 
-@app.get('/api/cart')
+@app.get('/api/cart', response_model=Basket)
 def cart(user=Depends(current_user)):
     values = cache.hgetall(cart_key(user.id))
     with Session() as db:
@@ -214,7 +215,7 @@ def cart(user=Depends(current_user)):
     return dict(items=items, total=sum(i['price'] * i['quantity'] for i in items))
 
 
-@app.put('/api/cart')
+@app.put('/api/cart', response_model=Basket)
 def put_cart(body: CartItem, user=Depends(current_user)):
     with Session() as db:
         p = db.get(Product, body.product_id)
@@ -232,7 +233,7 @@ def delete_cart(pid: int, user=Depends(current_user)):
     cache.hdel(cart_key(user.id), str(pid))
 
 
-@app.get('/api/favorites')
+@app.get('/api/favorites', response_model=list[int])
 def favorites(user=Depends(current_user)):
     return sorted(int(v) for v in cache.smembers(f'favorites:{user.id}'))
 
@@ -248,13 +249,13 @@ def unfavorite(pid: int, user=Depends(current_user)):
     cache.srem(f'favorites:{user.id}', pid)
 
 
-@app.get('/api/orders')
+@app.get('/api/orders', response_model=list[Purchase])
 def orders(user=Depends(current_user)):
     with Session() as db:
         return [order_view(db, o) for o in db.scalars(select(Order).where(Order.user_id == user.id).order_by(Order.id.desc()))]
 
 
-@app.post('/api/orders', status_code=201)
+@app.post('/api/orders', status_code=201, response_model=Purchase)
 def checkout(body: Checkout, idempotency_key: Annotated[str, Header(min_length=1, max_length=100)], user=Depends(current_user)):
     # Пользователь блокируется до чтения идемпотентности: два одновременных
     # одинаковых запроса не создадут два заказа и не спишут остаток дважды.
@@ -295,13 +296,13 @@ def checkout(body: Checkout, idempotency_key: Annotated[str, Header(min_length=1
     return result
 
 
-@app.get('/api/orders/{oid}')
+@app.get('/api/orders/{oid}', response_model=Purchase)
 def get_order(oid: int, user=Depends(current_user)):
     with Session() as db:
         return order_view(db, owned_order(db, oid, user.id))
 
 
-@app.post('/api/orders/{oid}/cancel')
+@app.post('/api/orders/{oid}/cancel', response_model=Purchase)
 def cancel(oid: int, user=Depends(current_user)):
     with Session.begin() as db:
         order = owned_order(db, oid, user.id, lock=True)
@@ -317,7 +318,7 @@ def cancel(oid: int, user=Depends(current_user)):
         return order_view(db, order)
 
 
-@app.post('/api/orders/{oid}/pay', status_code=202)
+@app.post('/api/orders/{oid}/pay', status_code=202, response_model=Payment)
 def pay(oid: int, user=Depends(current_user)):
     with Session.begin() as db:
         order = owned_order(db, oid, user.id, lock=True)

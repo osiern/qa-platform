@@ -123,6 +123,30 @@ export class ShopPage {
     }
 
     // Корзина и оформление
+    get cartCount(): Locator {
+        return this.page.locator('#cart-count');
+    }
+    get cartSection(): Locator {
+        return this.page.locator('#cart');
+    }
+    get ordersSection(): Locator {
+        return this.page.locator('#orders');
+    }
+    get profileSection(): Locator {
+        return this.page.locator('#profile');
+    }
+    get previewDialog(): Locator {
+        return this.page.locator('#preview');
+    }
+    get previewAddress(): Locator {
+        return this.page.frameLocator('#preview iframe').locator('#delivery-address');
+    }
+    get previewTotal(): Locator {
+        return this.page.frameLocator('#preview iframe').locator('#total');
+    }
+    get orderAddress(): Locator {
+        return this.page.getByTestId('order-address');
+    }
     get cartTotal(): Locator {
         return this.page.getByTestId('cart-total');
     }
@@ -220,10 +244,10 @@ export class ShopPage {
         return this.product(id).getByRole('button', { name: 'В корзину', exact: true });
     }
     addFavoriteButton(id: number): Locator {
-        return this.product(id).getByRole('button', { name: 'В избранное', exact: true });
+        return this.product(id).getByTitle('В избранное', { exact: true });
     }
     removeFavoriteButton(id: number): Locator {
-        return this.product(id).getByRole('button', { name: 'Убрать из избранного', exact: true });
+        return this.product(id).getByTitle('Убрать из избранного', { exact: true });
     }
     quantityInput(id: number): Locator {
         return this.cartRow(id).getByRole('spinbutton');
@@ -372,6 +396,20 @@ export class ShopPage {
         await this.showPasswordCheckbox.setChecked(enabled);
     }
 
+    async openNewTab(): Promise<ShopPage> {
+        const tab = new ShopPage(await this.page.context().newPage());
+        await tab.open();
+        return tab;
+    }
+    async openPreview() {
+        await this.orderCard.getByRole('button', { name: 'Предпросмотр' }).click();
+    }
+    async closePreview() {
+        await this.previewDialog.getByRole('button', { name: 'Закрыть' }).click();
+    }
+    async submitSearchByEnter() {
+        await this.searchInput.press('Enter');
+    }
     async open() {
         await this.page.goto('/');
         await this.readyBody.waitFor({ state: 'attached' });
