@@ -46,7 +46,7 @@ Push and pull request runs execute the full regression suite with two pytest wor
 ## Coverage
 
 | Path | Coverage |
-|---|---|
+| --- | --- |
 | `tests/api/` | HTTP status codes, schemas, validation, authentication, authorization, catalog, cart, orders and idempotency |
 | `tests/backend/database/` | SQL persistence, PostgreSQL constraints, transactions, locking, concurrent checkout and cleanup |
 | `tests/backend/redis/` | Session and cart data, key types, TTL and API/cache consistency |

@@ -81,7 +81,7 @@
 ## Сравнение стеков
 
 | JS | TS | Python |
-|---|---|---|
+| --- | --- | --- |
 | `01-login-session-logout.spec.js` | `01-login-session-logout.spec.ts` | `test_01_login_session_logout.py` |
 | `02-invalid-login.spec.js` | `02-invalid-login.spec.ts` | `test_02_invalid_login.py` |
 | `03-price-filter-boundary.spec.js` | `03-price-filter-boundary.spec.ts` | `test_03_price_filter_boundary.py` |

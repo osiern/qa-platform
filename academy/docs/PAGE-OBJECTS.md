@@ -5,7 +5,7 @@ Page Object — это класс, в котором мы называем эл�
 ## Где лежит
 
 | Стек | Файл | Как получить |
-|---|---|---|
+| --- | --- | --- |
 | JS + WebdriverIO | `js-wdio/pages/ShopPage.js` | `import Shop from '../pages/ShopPage.js'` — один экземпляр, как в рабочем проекте |
 | TS + Playwright | `ts-playwright/pages/ShopPage.ts` | `shop` из fixture |
 | Python + Playwright | `python-playwright/pages/shop_page.py` | `shop` из pytest fixture |
@@ -69,7 +69,7 @@ expect(shop.cart_row(world['product']['id'])).to_be_visible()
 ## Какие действия уже есть
 
 | Раздел | JS / TS | Python |
-|---|---|---|
+| --- | --- | --- |
 | Вход | enterEmail, enterPassword, submitLogin, register, logout | enter_email, enter_password, submit_login, register, logout |
 | Показ пароля | setPasswordVisible(true) | set_password_visible(True) |
 | Навигация | openCatalog, openCart, openOrders, openProfile | open_catalog, open_cart, open_orders, open_profile |
@@ -111,7 +111,7 @@ expect(shop.cart_row(world['product']['id'])).to_be_visible()
 Повторяющиеся цепочки шагов вынесены в `shared/`, как в рабочем проекте (`fillRequiredFields`, `createAccount`). Хелпер не прячет проверки сценария: он регистрирует те же it/check, что были бы в тесте, и одинаково называется во всех стеках.
 
 | Хелпер | Что делает | JS | TS | Python |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | prepareWorld | pre: пользователь и товары через API, after: очистка | `prepareWorld({ productCount })` | fixture `world`, `test.use({ productCount })` | fixture `world`, `parametrize('product_count', ...)` |
 | openShop | pre: открыть магазин | `openShop()` | `openShop(shop)` | `open_shop(shop)` |
 | login | it email, it пароль, it «Войти», check email в шапке | `login(world)` | `login(shop, world)` | `login(shop, world)` |

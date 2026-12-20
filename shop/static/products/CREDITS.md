@@ -3,7 +3,7 @@
 Фотографии взяты с Wikimedia Commons и распространяются на условиях указанных лицензий. Размер уменьшен до 900 px по ширине.
 
 | Файл | Оригинал | Автор | Лицензия |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | keyboard.jpg | [Razer Arctosa keyboard-top-ar 16to9 PNr°0325.jpg](https://commons.wikimedia.org/wiki/File:Razer_Arctosa_keyboard-top-ar_16to9_PNr%C2%B00325.jpg) | D-Kuru | CC BY-SA 3.0 |
 | mouse.jpg | [2023 Mysz komputerowa Logitech G903 Lightspeed.jpg](https://commons.wikimedia.org/wiki/File:2023_Mysz_komputerowa_Logitech_G903_Lightspeed.jpg) | Jacek Halicki | CC BY-SA 4.0 |
 | monitor.jpg | [LG L194WT-SF LCD monitor.jpg](https://commons.wikimedia.org/wiki/File:LG_L194WT-SF_LCD_monitor.jpg) | florisla from Mechelen, Belgium | CC BY-SA 2.0 |
