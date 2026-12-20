@@ -4,7 +4,7 @@
 
 | Этап | Изучаешь | Практика | Готовность |
 |---|---|---|---|
-| 1 | JS: const/let, объекты, массивы, функции, Promise | Покупка без промокода в js-wdio/tests/11-practice.spec.js | Объясняешь каждую строку, пишешь свой Page Object |
+| 1 | JS: const/let, объекты, массивы, функции, Promise | Покупка без промокода в js-wdio/tests/11-full-price.spec.js | Объясняешь каждую строку, пишешь свой Page Object |
 | 2 | WebdriverIO/Mocha: hooks, локаторы, ожидания, Allure | Позитивный и негативный вход, корзина, один тест на сохранение | Нет слепых пауз и пустых зелёных проверок |
 | 3 | TS: типы, интерфейсы, Locator; Playwright Test | Те же 10 E2E и упражнение 11 в ts-playwright/tests | typecheck проходит; понимаешь fixtures и изоляцию context |
 | 4 | Python: функции, классы, dict/list, with, pytest | Те же 10 E2E и упражнение 11 в python-playwright/tests | Отличаешь fixture от test; параметризуешь валидацию |

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { createClient } from 'redis';
 export const baseURL = process.env.BASE_URL || 'http://127.0.0.1:8010';
-export async function createWorld({ productCount = 1 } = {}) {
+export async function createWorld({ productCount = 1, productOptions = [] } = {}) {
     const user = { email: `academy-${randomUUID()}@example.test`, password: 'Study-password-123' };
     const tokens = new Set();
     let userId, product;
@@ -63,9 +63,9 @@ export async function createWorld({ productCount = 1 } = {}) {
                 token: admin.token,
                 body: {
                     name: `${searchPrefix} ${index + 1}`,
-                    category: 'accessories',
-                    price: 123400 + index * 10000,
-                    stock: 10,
+                    category: productOptions[index]?.category ?? 'accessories',
+                    price: productOptions[index]?.price ?? 123400 + index * 10000,
+                    stock: productOptions[index]?.stock ?? 10,
                     description: 'Изолированный товар для одного упражнения',
                 },
             });

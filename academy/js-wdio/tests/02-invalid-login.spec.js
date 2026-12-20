@@ -1,16 +1,17 @@
 import { expect } from '@wdio/globals';
 import Shop from '../pages/ShopPage.js';
+import login from '../shared/login.js';
 import openShop from '../shared/openShop.js';
 import prepareWorld from '../shared/prepareWorld.js';
 
 // project: QA Market
-// description: academy/docs/CASES.md#02
+// description: academy/docs/WDIO-PRACTICE.md#02
 // prio: Critical
 // casegroup: Авторизация
 // team: Academy
 // env: local
 
-describe('Авторизация: неверный пароль не открывает аккаунт', () => {
+describe('Авторизация: повторная регистрация, неверный пароль и успешный вход', () => {
     const DATA = {
         password: 'Wrong-password-123',
         error: 'Неверный email или пароль',
@@ -22,6 +23,22 @@ describe('Авторизация: неверный пароль не откры�
 
     it('Ввести email существующего пользователя', async () => {
         await Shop.enterEmail(world.user.email);
+    });
+
+    it('Ввести другой пароль', async () => {
+        await Shop.enterPassword('Other-study-456');
+    });
+
+    it('Нажать «Зарегистрироваться»', async () => {
+        await Shop.register();
+    });
+
+    check('Email уже зарегистрирован', async () => {
+        await expect(Shop.message).toHaveText('Email уже зарегистрирован');
+    });
+
+    check('Форма входа осталась открыта', async () => {
+        await expect(Shop.authPanel).toBeDisplayed();
     });
 
     it('Ввести неверный пароль', async () => {
@@ -43,4 +60,6 @@ describe('Авторизация: неверный пароль не откры�
     check('Пользователь не авторизован', async () => {
         await expect(Shop.identity).not.toExist();
     });
+
+    login(world);
 });

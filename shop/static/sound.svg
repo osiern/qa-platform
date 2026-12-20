@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260">
+<defs>
+<linearGradient id="band" x2="0.9" y2="0.3"><stop stop-color="#161259"/><stop offset=".2" stop-color="#787aff"/><stop offset=".52" stop-color="#c5ccff"/><stop offset=".85" stop-color="#6766ee"/><stop offset="1" stop-color="#22219f"/></linearGradient>
+<linearGradient id="pad" x2=".8" y2=".6"><stop stop-color="#a7a5ff"/><stop offset=".35" stop-color="#4542dc"/><stop offset="1" stop-color="#111052"/></linearGradient>
+<radialGradient id="cup" cx=".2" cy=".2" r=".9"><stop stop-color="#b8cdff"/><stop offset=".6" stop-color="#756aff"/><stop offset="1" stop-color="#3532be"/></radialGradient>
+<path id="star" d="M0-22Q3-3 22 0Q3 3 0 22Q-3 3-22 0Q-3-3 0-22" fill="#fff49e"/>
+</defs>
+<circle cx="320" cy="148" r="205" fill="#ffffff" opacity=".15"/>
+<circle cx="320" cy="148" r="243" fill="none" stroke="#fff" opacity=".5" stroke-width="2"/>
+<use href="#star" x="125" y="66"/><use href="#star" x="485" y="175"/><use href="#star" transform="translate(152 196) scale(.5)"/>
+<g transform="translate(311 128) rotate(-23)">
+<path d="M-103 40V-6a103 103 0 0 1 206 0v46" fill="none" stroke="#191163" stroke-width="24"/>
+<path d="M-107 36V-7a107 107 0 0 1 214 0v43" fill="none" stroke="url(#band)" stroke-width="19"/>
+<g transform="translate(-84 57) rotate(-18)"><rect x="-39" y="-58" width="62" height="116" rx="28" fill="url(#cup)"/><ellipse rx="39" ry="62" cx="12" fill="url(#pad)"/><ellipse rx="17" ry="37" cx="17" fill="#16124e" stroke="#5956d0" stroke-width="4"/></g>
+<g transform="translate(80 61) rotate(19)"><rect x="-57" y="-65" width="74" height="130" rx="35" fill="url(#pad)"/><rect x="-26" y="-67" width="73" height="131" rx="36" fill="url(#band)"/><ellipse cx="22" rx="40" ry="64" fill="url(#cup)"/><ellipse cx="23" rx="35" ry="58" fill="none" stroke="#aaaaff"/><path d="M12 5l8-16 5 17 7-14" stroke="#dbe1ff" stroke-width="4" fill="none"/></g></g>
+<g transform="translate(486 52) rotate(12)"><circle r="37" fill="#ff357a"/><text y="16" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="46" fill="white">%</text></g></svg>

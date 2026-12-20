@@ -7,6 +7,77 @@ import { Key } from 'webdriverio';
 // Действие — async-метод: await Shop.enterEmail(value).
 class ShopPage {
     // Общие элементы и авторизация
+    get cartCount() {
+        return $('#cart-count');
+    }
+    get cartSection() {
+        return $('#cart');
+    }
+    get ordersSection() {
+        return $('#orders');
+    }
+    get profileSection() {
+        return $('#profile');
+    }
+    get orderAddress() {
+        return this.orderCard.$('[data-testid="order-address"]');
+    }
+    get previewDialog() {
+        return $('#preview');
+    }
+    get previewFrame() {
+        return this.previewDialog.$('iframe');
+    }
+    get previewAddress() {
+        return $('#delivery-address');
+    }
+    get previewTotal() {
+        return $('#total');
+    }
+    async openPreview() {
+        await this.orderCard.$('button=Предпросмотр').click();
+    }
+    async enterPreview() {
+        await this.previewFrame.waitForDisplayed();
+        await browser.switchFrame(this.previewFrame);
+    }
+    async leavePreview() {
+        await browser.switchFrame(null);
+    }
+    async closePreview() {
+        await this.previewDialog.$('button=Закрыть').click();
+    }
+    async currentTab() {
+        return browser.getWindowHandle();
+    }
+    async openNewTab() {
+        await browser.newWindow(await browser.getUrl(), { type: 'tab' });
+        await this.readyBody.waitForExist();
+    }
+    async closeTab() {
+        await browser.closeWindow();
+    }
+    async switchToTab(handle) {
+        await browser.switchToWindow(handle);
+    }
+    async submitSearchByEnter() {
+        await browser.keys(Key.Enter);
+    }
+    async waitForLogin() {
+        await browser.waitUntil(async () => (await this.message.getText()) === 'Вы вошли', {
+            timeoutMsg: 'Не завершилась загрузка после входа',
+        });
+    }
+    async waitForDetailsImage() {
+        await browser.waitUntil(
+            async () =>
+                browser.execute(
+                    (image) => image.complete && image.naturalWidth > 0,
+                    await this.detailsImage.getElement(),
+                ),
+            { timeoutMsg: 'Изображение товара не загрузилось' },
+        );
+    }
     get readyBody() {
         return $('body[data-ready="true"]');
     }
@@ -409,7 +480,9 @@ class ShopPage {
     }
     async productPrices() {
         const cards = await this.cards.getElements();
-        return cards.map(async (card) => Number(await card.getAttribute('data-price')));
+        return Promise.all(
+            Array.from(cards, async (card) => Number(await card.getAttribute('data-price'))),
+        );
     }
     async waitForOrderStatus(status) {
         // Оплата асинхронная: перезапрашиваем список, пока worker не обработает событие.

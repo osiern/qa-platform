@@ -4,7 +4,7 @@ const tracks = {
     folder: "js-wdio",
     start: "npm run test:js",
     practice: "npm run practice:js",
-    file: "11-practice.spec.js",
+    file: "01–20",
     cwd: "qa-platform/academy",
     setup: "npm ci",
     syntax:
@@ -52,13 +52,49 @@ function node(tag, text, cls) {
   if (cls) element.className = cls;
   return element;
 }
+function progressKey(key, id) {
+  return key === "js" ? "wdio20-" + id : key + id;
+}
+const previousCases = [
+  [1, 12],
+  [2, 13],
+  [3, 16],
+  [4],
+  [5, 18],
+  [6, 26],
+  [7, 24],
+  [8, 27],
+  [9],
+  [10, 30],
+  [11, 29],
+  [14],
+  [15],
+  [17],
+  [19],
+  [20],
+  [21, 22],
+  [23],
+  [25],
+  [28],
+];
+wdioCases.forEach(({ id }, index) => {
+  const key = progressKey("js", id);
+  done[key] ??= previousCases[index].every(
+    (number) => done["js" + String(number).padStart(2, "0")] === true,
+  );
+});
+function casesFor(key) {
+  return key === "js" ? wdioCases : cases;
+}
 function updateProgress() {
   const total = Object.keys(tracks).reduce(
     (sum, key) =>
-      sum + cases.filter((item) => done[key + item.id] === true).length,
+      sum +
+      casesFor(key).filter((item) => done[progressKey(key, item.id)] === true)
+        .length,
     0,
   );
-  document.querySelector("#progress").textContent = `Разобрано: ${total} / 30`;
+  document.querySelector("#progress").textContent = `Разобрано: ${total} / 40`;
 }
 function list(items) {
   const el = node("ol", null, "case-list");
@@ -101,13 +137,20 @@ function render() {
     content.append(card);
     content.append(
       node("h3", "Запуск"),
-      node("p", "Из корня проекта сначала подними стенд: sh scripts/dc.sh up -d --build"),
-      node("pre", "cd academy/backend-api-tests\n../../.venv/bin/python -m pytest"),
+      node(
+        "p",
+        "Из корня проекта сначала подними стенд: sh scripts/dc.sh up -d --build",
+      ),
+      node(
+        "pre",
+        "cd academy/backend-api-tests\n../../.venv/bin/python -m pytest",
+      ),
     );
     const link = node("a", "Открыть Swagger");
     link.href = "/docs";
     const testsLink = node("a", "Открыть backend/API-тесты на GitHub");
-    testsLink.href = "https://github.com/osiern/qa-platform/tree/main/academy/backend-api-tests";
+    testsLink.href =
+      "https://github.com/osiern/qa-platform/tree/main/academy/backend-api-tests";
     testsLink.target = "_blank";
     testsLink.rel = "noopener noreferrer";
     content.append(
@@ -147,7 +190,10 @@ function render() {
 
   const term = node("div", null, "terminal");
   term.append(
-    node("strong", "10 готовых E2E + 1 упражнение"),
+    node(
+      "strong",
+      selected === "js" ? "20 готовых E2E" : "10 готовых E2E + 1 упражнение",
+    ),
     node(
       "p",
       "Рабочая папка: " +
@@ -170,11 +216,18 @@ function render() {
   };
   term.append(copy);
   term.append(
-    node("p", "Упражнение: " + track.folder + "/tests/" + track.file),
+    node(
+      "p",
+      selected === "js"
+        ? "Практика JS · задания 01–20"
+        : "Упражнение: " + track.folder + "/tests/" + track.file,
+    ),
     node("pre", track.practice),
     node(
       "p",
-      "В упражнении покупка без промокода. Замени TODO на действия и проверки, затем убери skip. До этого упражнение пропущено, а не пройдено. Ожидаются: товар в корзине, верная сумма, статус new и сумма заказа без скидки.",
+      selected === "js"
+        ? "Реши задания по шагам ниже и сравни с файлами в js-wdio/tests. Отдельный запуск каждого решения есть в academy/docs/WDIO-PRACTICE.md."
+        : "В упражнении покупка без промокода. Замени TODO на действия и проверки, затем убери skip. До этого упражнение пропущено, а не пройдено. Ожидаются: товар в корзине, верная сумма, статус new и сумма заказа без скидки.",
     ),
   );
   content.append(term);
@@ -197,10 +250,11 @@ function render() {
   function draw() {
     container.replaceChildren();
     const query = search.value.trim().toLocaleLowerCase("ru");
-    const visible = cases.filter((item) =>
+    const visible = casesFor(selected).filter((item) =>
       (item.title + " " + item.topic).toLocaleLowerCase("ru").includes(query),
     );
-    count.textContent = "Сценариев: " + visible.length + " из 10";
+    count.textContent =
+      "Сценариев: " + visible.length + " из " + casesFor(selected).length;
     for (const item of visible) {
       const card = node("article", null, "card");
       const meta = node("div", null, "meta");
@@ -212,13 +266,13 @@ function render() {
       const label = node("label");
       const checkbox = node("input");
       checkbox.type = "checkbox";
-      checkbox.checked = done[selected + item.id] === true;
+      checkbox.checked = done[progressKey(selected, item.id)] === true;
       checkbox.setAttribute(
         "aria-label",
         "Я разобрал сценарий " + item.id + " на " + track.title,
       );
       checkbox.onchange = () => {
-        done[selected + item.id] = checkbox.checked;
+        done[progressKey(selected, item.id)] = checkbox.checked;
         try {
           localStorage.setItem("academy-progress-v2", JSON.stringify(done));
         } catch {}
@@ -249,7 +303,9 @@ function render() {
         node("p", item.topic),
         node(
           "p",
-          "Объясни выбор UI-проверки, подготовку данных, ожидания и очистку. Сравни тот же номер файла на других языках. Полные пояснения: academy/docs/INTERVIEW-E2E.md.",
+          selected === "js"
+            ? "Сравни решение с примером в js-wdio/tests."
+            : "Объясни выбор UI-проверки, подготовку данных, ожидания и очистку. Сравни тот же номер файла на других языках. Полные пояснения: academy/docs/INTERVIEW-E2E.md.",
         ),
       );
       card.append(topic);
@@ -261,7 +317,7 @@ function render() {
   content.append(
     node(
       "p",
-      "Рекомендуемый порядок: JS → TS → Python. Номера 01–10 обозначают одинаковые бизнес-сценарии во всех трёх стеках. Дополнительные 20 заданий не входят в готовую десятку.",
+      "Рекомендуемый порядок: JS → TS → Python. В JS задания 01–10 расширяют базовые сценарии TS и Python. Задания 11–20 посвящены практике WebdriverIO.",
       "notice",
     ),
   );

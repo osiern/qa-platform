@@ -4,6 +4,8 @@ export interface Product {
     name: string;
     price: number;
     stock: number;
+    category: string;
+    description: string;
 }
 export interface World {
     user: { email: string; password: string };
@@ -12,4 +14,7 @@ export interface World {
     searchPrefix: string;
     cleanup(extraToken?: string | null): Promise<void>;
 }
-export function createWorld(options?: { productCount?: number }): Promise<World>;
+export function createWorld(options?: {
+    productCount?: number;
+    productOptions?: Partial<Pick<Product, 'category' | 'price' | 'stock'>>[];
+}): Promise<World>;

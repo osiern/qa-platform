@@ -8,22 +8,23 @@ import prepareWorld from '../shared/prepareWorld.js';
 import searchOwnProducts from '../shared/searchOwnProducts.js';
 
 // project: QA Market
-// description: academy/docs/CASES.md#06
+// description: academy/docs/WDIO-PRACTICE.md#06
 // prio: Blocker
 // casegroup: Заказы
 // team: Academy
 // env: local
 
-describe('Заказы: покупка со скидкой 10% по промокоду', () => {
+describe('Заказы: пересчёт скидки и округление до копейки', () => {
     const DATA = {
         coupon: 'SAVE10',
+        expected: 333182,
         address: 'Самара, Учебная улица, 10',
     };
 
     // Деньги в копейках и целых числах: округление вниз, как на сервере.
     const discounted = (price) => String(Math.floor((price * 90) / 100));
 
-    const world = prepareWorld();
+    const world = prepareWorld({ productOptions: [{ price: 123401 }] });
 
     openShop();
     login(world);
@@ -45,13 +46,22 @@ describe('Заказы: покупка со скидкой 10% по промок
         );
     });
 
+    it('Изменить количество на 3', async () => {
+        await Shop.changeQuantity(world.product.id, 3);
+    });
+
+    check('Количество обновлено', async () => {
+        await expect(Shop.message).toHaveText('Количество обновлено');
+    });
+
+    check('Скидка пересчитана на всю сумму', async () => {
+        await expect(Shop.discountTotal).toHaveAttribute('data-cents', String(DATA.expected));
+    });
+
     placeOrder(DATA.address);
 
     check('Сумма заказа совпадает с суммой со скидкой', async () => {
-        await expect(Shop.orderTotal).toHaveAttribute(
-            'data-cents',
-            discounted(world.product.price),
-        );
+        await expect(Shop.orderTotal).toHaveAttribute('data-cents', String(DATA.expected));
     });
 
     it('Открыть корзину', async () => {

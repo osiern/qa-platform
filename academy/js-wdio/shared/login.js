@@ -19,6 +19,10 @@ export default function login(world) {
         await Shop.submitLogin();
     });
 
+    auto('Дождаться загрузки каталога после входа', async () => {
+        await Shop.waitForLogin();
+    });
+
     check('Email пользователя отображается в шапке', async () => {
         await expect(Shop.identity).toHaveText(world.user.email);
     });

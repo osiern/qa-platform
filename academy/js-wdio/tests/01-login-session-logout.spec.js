@@ -5,16 +5,44 @@ import openShop from '../shared/openShop.js';
 import prepareWorld from '../shared/prepareWorld.js';
 
 // project: QA Market
-// description: academy/docs/CASES.md#01
+// description: academy/docs/WDIO-PRACTICE.md#01
 // prio: Critical
 // casegroup: Авторизация
 // team: Academy
 // env: local
 
-describe('Авторизация: вход, сохранение сессии после обновления и выход', () => {
+describe('Авторизация: маска пароля, сессия и выход', () => {
     const world = prepareWorld();
 
     openShop();
+    it('Ввести пароль', async () => {
+        await Shop.enterPassword(world.user.password);
+    });
+
+    check('Пароль скрыт', async () => {
+        await expect(Shop.passwordInput).toHaveAttribute('type', 'password');
+    });
+
+    it('Включить «Показать пароль»', async () => {
+        await Shop.setPasswordVisible(true);
+    });
+
+    check('Пароль открыт', async () => {
+        await expect(Shop.passwordInput).toHaveAttribute('type', 'text');
+    });
+
+    it('Скрыть пароль', async () => {
+        await Shop.setPasswordVisible(false);
+    });
+
+    check('Снова включена маска', async () => {
+        await expect(Shop.passwordInput).toHaveAttribute('type', 'password');
+    });
+
+    check('Введённое значение сохранено', async () => {
+        await expect(Shop.passwordInput).toHaveValue(world.user.password);
+    });
+
     login(world);
 
     it('Открыть профиль', async () => {

@@ -8,7 +8,7 @@ import prepareWorld from '../shared/prepareWorld.js';
 import searchOwnProducts from '../shared/searchOwnProducts.js';
 
 // project: QA Market
-// description: academy/docs/CASES.md#09
+// description: academy/docs/WDIO-PRACTICE.md#09
 // prio: Critical
 // casegroup: Оплата
 // team: Academy

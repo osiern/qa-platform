@@ -8,7 +8,7 @@
   "scripts": {
     "test:js": "wdio run js-wdio/wdio.conf.js",
     "answers:js": "wdio run js-wdio/wdio.conf.js",
-    "practice:js": "wdio run js-wdio/wdio.conf.js --spec js-wdio/tests/11-practice.spec.js",
+    "practice:js": "npm run test:js",
     "test:ts": "playwright test -c ts-playwright/playwright.config.ts --grep-invert \"Практика:\"",
     "answers:ts": "npm run test:ts",
     "practice:ts": "playwright test -c ts-playwright/playwright.config.ts 11-practice.spec.ts",

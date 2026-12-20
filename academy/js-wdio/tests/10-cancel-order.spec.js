@@ -8,16 +8,16 @@ import prepareWorld from '../shared/prepareWorld.js';
 import searchOwnProducts from '../shared/searchOwnProducts.js';
 
 // project: QA Market
-// description: academy/docs/CASES.md#10
+// description: academy/docs/WDIO-PRACTICE.md#10
 // prio: Critical
 // casegroup: Заказы
 // team: Academy
 // env: local
 
-describe('Заказы: отмена требует подтверждения и возвращает остаток', () => {
+describe('Заказы: отмена и возврат последней единицы на склад', () => {
     const DATA = { address: 'Самара, Учебная улица, 10' };
 
-    const world = prepareWorld();
+    const world = prepareWorld({ productOptions: [{ stock: 1 }] });
 
     openShop();
     login(world);
@@ -34,10 +34,12 @@ describe('Заказы: отмена требует подтверждения �
     });
 
     // Без этой проверки финальная «остаток вернулся» прошла бы и на старых данных.
-    check('Остаток уменьшился на купленную единицу', async () => {
-        await expect(Shop.productStock(world.product.id)).toHaveText(
-            `В наличии: ${world.product.stock - 1}`,
-        );
+    check('Остаток исчерпан', async () => {
+        await expect(Shop.productStock(world.product.id)).toHaveText('Нет в наличии');
+    });
+
+    check('Добавление заблокировано', async () => {
+        await expect(Shop.addToCartButton(world.product.id)).not.toBeEnabled();
     });
 
     it('Открыть заказы', async () => {
@@ -88,5 +90,9 @@ describe('Заказы: отмена требует подтверждения �
         await expect(Shop.productStock(world.product.id)).toHaveText(
             `В наличии: ${world.product.stock}`,
         );
+    });
+
+    check('Добавление снова доступно', async () => {
+        await expect(Shop.addToCartButton(world.product.id)).toBeEnabled();
     });
 });

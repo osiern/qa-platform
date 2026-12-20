@@ -2,7 +2,8 @@ import { fileURLToPath } from 'node:url';
 const file = (path) => fileURLToPath(new URL(path, import.meta.url));
 export const config = {
     runner: 'local',
-    specs: [file('./tests/0[1-9]-*.spec.js'), file('./tests/10-*.spec.js')],
+    cacheDir: file('../artifacts/webdriver'),
+    specs: [file('./tests/[0-9][0-9]-*.spec.js')],
     maxInstances: 1,
     baseUrl: process.env.BASE_URL || 'http://127.0.0.1:8010',
     capabilities: [

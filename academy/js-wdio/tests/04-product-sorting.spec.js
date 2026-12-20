@@ -5,7 +5,7 @@ import prepareWorld from '../shared/prepareWorld.js';
 import searchOwnProducts from '../shared/searchOwnProducts.js';
 
 // project: QA Market
-// description: academy/docs/CASES.md#04
+// description: academy/docs/WDIO-PRACTICE.md#04
 // prio: Normal
 // casegroup: Каталог
 // team: Academy
@@ -27,6 +27,13 @@ describe('Каталог: сортировка товаров по возрас�
         await Shop.waitForProductIds([...world.products].reverse().map((product) => product.id));
     });
 
+    check('Цены убывают без повторов', async () => {
+        const prices = await Shop.productPrices();
+        await expect(
+            prices.length === world.products.length &&
+                prices.every((price, index) => index === 0 || price < prices[index - 1]),
+        ).toBe(true);
+    });
     it('Выбрать сортировку «Сначала дешевле»', async () => {
         await Shop.sortProductsByPriceAscending();
     });

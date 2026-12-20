@@ -3,19 +3,21 @@ import Shop from '../pages/ShopPage.js';
 import addProductToCart from '../shared/addProductToCart.js';
 import login from '../shared/login.js';
 import openShop from '../shared/openShop.js';
+import placeOrder from '../shared/placeOrder.js';
 import prepareWorld from '../shared/prepareWorld.js';
 import searchOwnProducts from '../shared/searchOwnProducts.js';
 
 // project: QA Market
-// description: academy/docs/CASES.md#08
+// description: academy/docs/WDIO-PRACTICE.md#08
 // prio: Critical
 // casegroup: Заказы
 // team: Academy
 // env: local
 
-describe('Заказы: адрес короче 5 символов не создаёт заказ', () => {
+describe('Заказы: границы адреса и исправление ошибки', () => {
     // Граница поля — 5–300 символов. 4 — ближайшее недопустимое значение.
     const DATA = {
+        maxAddress: 'А'.repeat(300),
         address: '1234',
         error: 'Укажите адрес: от 5 до 300 символов',
     };
@@ -53,5 +55,41 @@ describe('Заказы: адрес короче 5 символов не созд
 
     check('Заказ не создан', async () => {
         await expect(Shop.emptyOrders).toBeDisplayed();
+    });
+
+    it('Обновить страницу для сброса ошибки формы', async () => {
+        await Shop.refresh();
+    });
+    it('Открыть корзину', async () => {
+        await Shop.openCart();
+    });
+    it('Ввести 301 символ', async () => {
+        await Shop.enterAddress(DATA.maxAddress + 'а');
+    });
+
+    it('Оформить заказ', async () => {
+        await Shop.submitOrder();
+    });
+
+    check('Адрес отклонён', async () => {
+        await expect(Shop.addressInput).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('Открыть заказы', async () => {
+        await Shop.openOrders();
+    });
+
+    check('Заказов нет', async () => {
+        await expect(Shop.emptyOrders).toBeDisplayed();
+    });
+
+    it('Открыть корзину', async () => {
+        await Shop.openCart();
+    });
+
+    placeOrder(DATA.maxAddress);
+
+    check('Адрес сохранён целиком', async () => {
+        await expect(Shop.orderAddress).toHaveText(DATA.maxAddress);
     });
 });
