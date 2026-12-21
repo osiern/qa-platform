@@ -39,7 +39,7 @@ HEADED=1 npm run test:js -- --spec js-wdio/tests/history/26-stages.spec.js
 | Разделить Page Object и shared | [Dispatch](../js-wdio/pages/Dispatch.js), [dispatch](../js-wdio/shared/dispatch.js) | Почему при регистрации не нужен await |
 | Проверять пустоту, пробелы, границы и исправление | [25](WDIO-PRACTICE.md#25) | Как убедиться, что бэкенд не получил ошибочный запрос |
 | Собирать карточки через getTaskCard, Object.values, entries и keys | [26](WDIO-PRACTICE.md#26)–[28](WDIO-PRACTICE.md#28) | Что попадает в замыкание и сколько check появится в отчёте |
-| Расширять WDIO и expect | [extensions](../js-wdio/core/extensions.js), [26](WDIO-PRACTICE.md#26), [30](WDIO-PRACTICE.md#30), [45](WDIO-PRACTICE.md#45) | Для чего нужны this, относительный XPath, экранирование кавычек, isNot |
+| Расширять WDIO и expect | [команды](../js-wdio/wdio/commands/index.js), [матчеры](../js-wdio/wdio/expect/index.js), [26](WDIO-PRACTICE.md#26), [30](WDIO-PRACTICE.md#30), [45](WDIO-PRACTICE.md#45) | Для чего нужны this, относительный XPath, экранирование кавычек, isNot |
 | Работать с датами, временем и наследованием | [CommonPO](../js-wdio/core/CommonPO.js), [26](WDIO-PRACTICE.md#26) | Чем единица измерения отличается от формата |
 | Проверять замену переменных и повторную отрисовку | [30](WDIO-PRACTICE.md#30)–[31](WDIO-PRACTICE.md#31) | Как обнаружить старое состояние и неверную область поиска |
 | Искать по заголовку и соседней ячейке | [32](WDIO-PRACTICE.md#32), [45](WDIO-PRACTICE.md#45) | Как Object.fromEntries превращает строку в объект и что теряется при дубликатах |
@@ -52,7 +52,7 @@ HEADED=1 npm run test:js -- --spec js-wdio/tests/history/26-stages.spec.js
 
 ## Словарь методов
 
-- **Регистрация.** В [конфигурации](../js-wdio/wdio.conf.js) pre, it, auto и check выполняются как шаги Mocha. before подключает расширения. Внутри shared вызовы этих функций идут синхронно.
+- **Регистрация.** В [хуках](../js-wdio/wdio/hooks/index.js) pre, it, auto и check выполняются как шаги Mocha. before подключает расширения. Внутри shared вызовы этих функций идут синхронно.
 - **Элементы.** У родительского элемента доступны методы для span, div, button, td, th, strong, label и option. Например, `card.divText$('Ответ')` ищет первое точное совпадение, `card.divText$$('Ответ', '*')` возвращает все вхождения. Пробелы элемента нормализуются. `Flow.findDataTitle('Push')` ищет по data-title.
 - **Состояние.** toHaveElemExist проверяет DOM, toHaveElemVisible видимость, toHaveElemClickable доступность клика. toHaveElemArrayLengthEqual сравнивает количество. Для текста есть toHaveTextEqual и toHaveTextIncludes, для полей toHaveValueEqual и toHaveValueEmpty, для атрибутов toHaveAttributeIncludes. Повторные проверки продолжаются до пяти секунд. Вызов `toHaveTextEqual('Готово', { wait: false })` читает значение один раз.
 - **Сеть.** captureRequests записывает только fetch редактора на заданный путь. getCapturedRequest возвращает последний вызов, requests — все. waitForNetworkIdle ждёт хотя бы один начатый запрос и ноль незавершённых запросов в этой записи. mockError меняет один ответ. Перезагрузка удаляет перехват.
@@ -68,4 +68,4 @@ HEADED=1 npm run test:js -- --spec js-wdio/tests/history/26-stages.spec.js
 
 Здесь реализованы учебные аналоги общих приёмов. Доставка и генерация текста моделируются локально. API возвращает предпросмотр, журнал существует до перезагрузки. В учебной реализации нет внешних сообщений, рабочих учётных записей, реальных CRM-сущностей и зависимостей от корпоративных сервисов.
 
-Сравнение PNG в № 48 проверяет возврат к исходному виду в текущей сессии. Для сравнения между релизами понадобятся утверждённые эталоны. Перехватчик не является глобальным наблюдателем всего сетевого трафика. Поиск findByRole$ здесь ограничен явно указанным role, вычисляемую роль нативной кнопки проверяет getComputedRole.
+Сравнение PNG в № 48 проверяет возврат к исходному виду в текущей сессии. Для сравнения между прогонами есть [режим эталона](WDIO-FRAMEWORK.md#эталон). Перехватчик не является глобальным наблюдателем всего сетевого трафика. Поиск findByRole$ здесь ограничен явно указанным role, вычисляемую роль нативной кнопки проверяет getComputedRole.

@@ -1,3 +1,4 @@
+import { compareBaseline } from '../../core/visual.js';
 import { expect } from '@wdio/globals';
 import Flow from '../../pages/Dispatch.js';
 import fillFields from '../../shared/fillFields.js';
@@ -15,6 +16,7 @@ describe('Снимок формы до и после сброса', () => {
     let original;
     auto('Снять исходный вид', async () => {
         original = await Flow.snapshot();
+        await compareBaseline(original);
     });
     const { push, event, message, urgent } = Flow.fields;
     const data = { status: 'ready' };

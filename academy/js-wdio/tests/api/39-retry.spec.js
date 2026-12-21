@@ -31,6 +31,9 @@ describe('Однократный mockError и повтор', () => {
         await expect(Flow.run).toHaveElemClickable();
     });
     runFlow();
+    auto('Дождаться завершения обеих попыток', async () => {
+        await net.waitForNetworkIdle(2);
+    });
     check('Коды попыток', async () => {
         await expect((await net.requests()).map((r) => r.status)).toEqual([503, 200]);
     });

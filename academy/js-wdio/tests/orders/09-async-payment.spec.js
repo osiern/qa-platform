@@ -13,6 +13,7 @@ import searchOwnProducts from '../../shared/searchOwnProducts.js';
 // casegroup: Оформление, оплата и отмена
 // team: Academy
 // env: local
+// tags: payment, async
 
 describe('Оплата: асинхронная оплата переводит заказ в paid', () => {
     const DATA = { address: 'Самара, Учебная улица, 10' };

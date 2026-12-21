@@ -40,6 +40,8 @@ npm run test:js -- --spec js-wdio/tests/history/26-stages.spec.js
 
 `npm run test:js` и `npm run practice:js` запускают 50 сценариев JS. [Условия и команды для отдельных тестов](docs/WDIO-PRACTICE.md).
 Один describe — один E2E. pre — подготовка, it — одно действие, auto — технический шаг, check — один expect. Как в рабочем проекте, pre/check/auto — глобальные алиасы it из `beforeSession` в `wdio.conf.js`, импортировать их не нужно. Включён `bail`: после первого упавшего шага остальные не выполняются, очистка в after выполняется.
+[Устройство фреймворка, фильтры, повтор падений и визуальные эталоны](docs/WDIO-FRAMEWORK.md)
+
 Для видимого окна: `HEADED=1 npm run test:js`. `npm run answers:js` — алиас запуска всех 50 сценариев, повторно запускать его после test:js не требуется.
 
 ## TS + Playwright Test
@@ -54,6 +56,8 @@ npm run test:ts
 ```
 
 Один test — один E2E, внутри отдельные `test.step('it: …')` и `test.step('check: …')`. После ошибки тест останавливается. Для массивов используется expect.poll, для элементов — ожидающие утверждения Playwright. У каждого теста новый browser context.
+[Устройство фреймворка, фильтры, повтор падений и визуальные эталоны](docs/WDIO-FRAMEWORK.md)
+
 Для видимого окна: `HEADED=1 npm run test:ts`. `npm run answers:ts` — алиас запуска всех 20 сценариев.
 
 ## Python + Playwright + pytest
@@ -73,6 +77,8 @@ python3 -m venv .venv
 ```
 
 Одна test-функция — один E2E, шаги — `with allure.step('it: …')` и `with allure.step('check: …')`. Один check содержит один expect или assert. Это sync API: await не нужен. Новый context создаётся для каждого сценария.
+[Устройство фреймворка, фильтры, повтор падений и визуальные эталоны](docs/WDIO-FRAMEWORK.md)
+
 Для видимого окна: `HEADED=1 ../../.venv/bin/python -m pytest`.
 
 ## Backend и API + Python + pytest

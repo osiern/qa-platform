@@ -58,15 +58,19 @@ for (const [index, name] of specs.entries()) {
     assert.equal(describeCount, 1, name);
 }
 // Удалённый метод или новый геттер не должен остаться незамеченным в справочнике.
-const page = parse('ShopPage.js', await read('../js-wdio/pages/ShopPage.js'));
+const pages = ['ShopPage', 'shop/Auth', 'shop/Cart', 'shop/Catalog', 'shop/Orders'];
 const members = [];
 function collectMembers(node) {
     if (ts.isMethodDeclaration(node) || ts.isGetAccessorDeclaration(node)) {
-        members.push(node.name.getText(page));
+        members.push(node.name.text);
     }
     ts.forEachChild(node, collectMembers);
 }
-collectMembers(page);
+for (const name of pages) {
+    const page = parse(name, await read('../js-wdio/pages/' + name + '.js'));
+    assert.equal(page.parseDiagnostics.length, 0, name);
+    collectMembers(page);
+}
 const table = doc.split('## Карта методов ShopPage')[1];
 const documented = Array.from(table.matchAll(/`(\w+)`/g), (match) => match[1]);
 assert.deepEqual(documented.sort(), members.sort(), 'Обнови карту методов ShopPage');

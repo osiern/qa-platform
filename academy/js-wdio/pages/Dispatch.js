@@ -64,7 +64,9 @@ class Dispatch extends CommonPO {
             document.activeElement.blur();
         });
         await $('h1').moveTo();
-        return browser.takeElementScreenshot((await $('#editor')).elementId);
+        const editor = await $('#editor');
+        await editor.waitForPositionStop();
+        return browser.takeElementScreenshot(editor.elementId);
     }
     async checkSnapshot(original, stage) {
         return difference(original, await this.snapshot(), stage);

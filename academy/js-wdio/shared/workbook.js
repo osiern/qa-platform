@@ -2,7 +2,7 @@ import Excel from 'exceljs';
 import { writeFile, mkdir, stat, unlink, rmdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { browser } from '@wdio/globals';
-import { downloads } from '../wdio.conf.js';
+import { downloads } from '../config/paths.js';
 const path = (name) => join(downloads, name + '.xlsx');
 export async function createWorkbook(rows) {
     await mkdir(downloads, { recursive: true });

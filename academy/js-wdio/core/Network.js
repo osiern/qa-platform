@@ -24,6 +24,7 @@ export default class Network {
     }
     captureRequests() {
         return browser.execute((path) => {
+            if (window.previewTrace) throw new Error('Запись уже включена');
             const original = window.fetch;
             window.previewTrace = { requests: [], pending: 0, failNext: false };
             window.fetch = async function (url, init) {
@@ -58,10 +59,12 @@ export default class Network {
     async getCapturedRequest() {
         return (await this.requests()).at(-1);
     }
-    waitForNetworkIdle() {
+    waitForNetworkIdle(minRequests = 1) {
         return browser.waitUntil(() =>
             browser.execute(
-                () => window.previewTrace.requests.length > 0 && window.previewTrace.pending === 0,
+                (min) =>
+                    window.previewTrace.requests.length >= min && window.previewTrace.pending === 0,
+                minRequests,
             ),
         );
     }

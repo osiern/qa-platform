@@ -136,7 +136,7 @@ npm run test:js</code></pre>
               регистрирует ввод email, ввод пароля, клик, ожидание и проверку
               шапки.
             </dd>
-            <dt>pages/ShopPage.js</dt>
+            <dt>pages/ShopPage.js и pages/shop/Catalog.js</dt>
             <dd>
               На что нажал браузер? Сравни product(id), addToCartButton(id) и
               addToCart(id). Первые два находят элементы, последний выполняет
@@ -144,8 +144,8 @@ npm run test:js</code></pre>
             </dd>
             <dt>core/</dt>
             <dd>
-              Как реализовано ожидание? В extensions.js ищи конкретный матчер. В
-              Network.js — запись запросов, в CommonPO.js — работу с таблицами,
+              Как реализовано ожидание? В wdio/expect/index.js ищи конкретный матчер. В
+              Network.js — запись запросов, в CommonQuery.js, CommonPO.js и CommonStorage.js — работу с таблицами,
               датами и хранилищем.
             </dd>
             <dt>academy/support/</dt>
@@ -1089,7 +1089,7 @@ row.Приоритет; // 'Высокий'</code></pre>
           <p>
             № 48 ждёт шрифты, убирает фокус и уводит указатель с формы. Затем
             сравнивает пиксели PNG до изменений, после ввода и после сброса.
-            Открой <code>academy/artifacts/visual/</code>. Файлы edited-diff.png
+            Открой папку прогона в <code>academy/artifacts/visual/</code>. Файлы edited-diff.png
             и reset-diff.png выделяют различия. Первая разница должна быть
             ненулевой, вторая — нулевой.
           </p>

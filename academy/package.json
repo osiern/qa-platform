@@ -16,7 +16,10 @@
     "report": "playwright show-report artifacts/playwright-report",
     "allure:generate": "node support/generate-report.mjs",
     "allure:open": "allure open artifacts/allure-report --host 127.0.0.1",
-    "format": "prettier --write \"js-wdio/**/*.js\" \"ts-playwright/**/*.ts\" \"support/*.{mjs,mts}\""
+    "format": "prettier --write \"js-wdio/**/*.js\" \"ts-playwright/**/*.ts\" \"support/*.{mjs,mts}\"",
+    "select:js": "node js-wdio/config/run.js",
+    "failed:js": "node js-wdio/config/run.js --failed",
+    "diff:js": "node js-wdio/config/run.js --diff"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
