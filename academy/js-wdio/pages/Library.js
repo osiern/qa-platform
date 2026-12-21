@@ -1,6 +1,7 @@
 import { browser, $, $$ } from '@wdio/globals';
 import CommonPO from '../core/CommonPO.js';
-export default new (class Library extends CommonPO {
+
+class Library extends CommonPO {
     get panel() {
         return $('#library summary');
     }
@@ -46,4 +47,6 @@ export default new (class Library extends CommonPO {
             });
         });
     }
-})();
+}
+
+export default new Library();

@@ -1,5 +1,6 @@
 import { $, $$ } from '@wdio/globals';
-export default new (class Academy {
+
+class Academy {
     get link() {
         return $('a[href="/static/academy.html"]');
     }
@@ -39,4 +40,6 @@ export default new (class Academy {
     track(id) {
         return $('[data-track="' + id + '"]');
     }
-})();
+}
+
+export default new Academy();
