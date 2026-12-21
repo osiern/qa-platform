@@ -8,12 +8,21 @@ import { createWorld } from '../../support/world.mjs';
  * @param {Parameters<typeof createWorld>[0]} [options]
  * @returns {import('../../support/world.mjs').World}
  */
-export default function prepareWorld({ productCount = 1, productOptions = [] } = {}) {
+export default function prepareWorld({
+    productCount = 1,
+    productOptions = [],
+    register = true,
+} = {}) {
     const world = {};
 
-    pre(`Создать пользователя и товары (${productCount} шт.) через API`, async () => {
-        Object.assign(world, await createWorld({ productCount, productOptions }));
-    });
+    pre(
+        register
+            ? `Создать пользователя и товары (${productCount} шт.) через API`
+            : 'Подготовить уникальный email',
+        async () => {
+            Object.assign(world, await createWorld({ productCount, productOptions, register }));
+        },
+    );
 
     after(async () => {
         if (world.cleanup) await world.cleanup();

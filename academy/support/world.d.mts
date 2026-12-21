@@ -15,6 +15,9 @@ export interface World {
     cleanup(extraToken?: string | null): Promise<void>;
 }
 export function createWorld(options?: {
+    register?: boolean;
     productCount?: number;
-    productOptions?: Partial<Pick<Product, 'category' | 'price' | 'stock'>>[];
+    productOptions?: Array<
+        Partial<Pick<Product, 'category' | 'price' | 'stock'>> & { suffix?: string }
+    >;
 }): Promise<World>;

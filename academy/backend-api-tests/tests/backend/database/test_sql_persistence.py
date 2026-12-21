@@ -114,12 +114,12 @@ def test_literal_apostrophe_in_catalog(api, make_product):
     assert [row['id'] for row in result.json()] == [target.id]
 
 
-@allure.title('Найдено: поиск API не экранирует % и _ в LIKE')
-@pytest.mark.xfail(strict=True, reason='Найденный дефект: q подставляется в ILIKE без экранирования, '
-                                       '"%" находит все товары. Ожидаемо — только названия с символом %.')
+@allure.title('Поиск товаров воспринимает %, _ и разделитель буквально')
 def test_search_escapes_like_wildcards(api, make_product):
-    make_product(name=f'Обычный товар {uuid.uuid4().hex[:6]}')
-
-    names = [item['name'] for item in api.products(q='%', limit=100).json()]
-
-    assert all('%' in name for name in names)
+    prefix = uuid.uuid4().hex[:12]
+    make_product(name=f'{prefix}A1')
+    for symbol in ('%', '_', '/'):
+        target = make_product(name=f'{prefix}{symbol}1')
+        response = api.products(q=f'{prefix.upper()}{symbol}1')
+        assert response.status_code == 200
+        assert [row['id'] for row in response.json()] == [target.id]

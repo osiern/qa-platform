@@ -1,3 +1,4 @@
+import { readAttributes } from '../core/collection.js';
 import { browser, $, $$ } from '@wdio/globals';
 import { Key } from 'webdriverio';
 
@@ -6,6 +7,54 @@ import { Key } from 'webdriverio';
 // Элемент конкретной записи — метод: Shop.cartRow(id).
 // Действие — async-метод: await Shop.enterEmail(value).
 class ShopPage {
+    get mobileFilters() {
+        return $('a.jump');
+    }
+    get redirect() {
+        return $('.utility').aText$('Что проверить', '*');
+    }
+    get promo() {
+        return $('#promo-code');
+    }
+    get favoriteShortcut() {
+        return $('#favorites');
+    }
+    get applyFilters() {
+        return $('#apply');
+    }
+    get cartRows() {
+        return $$('[data-testid="cart-row"]');
+    }
+    get orderCards() {
+        return $$('[data-testid="order-card"]');
+    }
+    get ranges() {
+        return $$('#min-price, #max-price');
+    }
+    shortcut(category) {
+        return $('.shortcuts [data-category="' + category + '"]');
+    }
+    async waitForCategory(category) {
+        await browser.waitUntil(
+            () =>
+                browser.execute((value) => {
+                    const cards = Array.from(
+                        document.querySelectorAll('[data-testid="product-card"]'),
+                    );
+                    return (
+                        cards.length > 0 && cards.every((card) => card.dataset.category === value)
+                    );
+                }, category),
+            { timeoutMsg: 'Не обновилась категория ' + category },
+        );
+    }
+    expireSession() {
+        return browser.execute(() => localStorage.setItem('qa-token', 'expired-practice'));
+    }
+    hasSession() {
+        return browser.execute(() => localStorage.getItem('qa-token') !== null);
+    }
+
     // Общие элементы и авторизация
     get cartCount() {
         return $('#cart-count');
@@ -234,6 +283,9 @@ class ShopPage {
     }
     get emptyFilteredOrders() {
         return $('[data-testid="empty-filtered-orders"]');
+    }
+    orderByAddress(address) {
+        return this.ordersSection.pText$(address).parentElement();
     }
     get orderCard() {
         return $('[data-testid="order-card"]');
@@ -470,19 +522,11 @@ class ShopPage {
     }
 
     // Чтение и ожидания состояния — без бизнес-проверок и фиксированных пауз.
-    async productCount() {
-        const cards = await this.cards.getElements();
-        return cards.length;
-    }
     async productIds() {
-        const cards = await this.cards.getElements();
-        return cards.map(async (card) => Number(await card.getAttribute('data-id')));
+        return (await readAttributes(this.cards, 'data-id')).map(Number);
     }
     async productPrices() {
-        const cards = await this.cards.getElements();
-        return Promise.all(
-            Array.from(cards, async (card) => Number(await card.getAttribute('data-price'))),
-        );
+        return (await readAttributes(this.cards, 'data-price')).map(Number);
     }
     async waitForOrderStatus(status) {
         // Оплата асинхронная: перезапрашиваем список, пока worker не обработает событие.
@@ -498,9 +542,10 @@ class ShopPage {
     async waitForProductIds(ids) {
         await browser.waitUntil(
             async () => {
-                // Не читаем исчезающие индексы во время перерисовки каталога.
-                if ((await this.productCount()) !== ids.length) return false;
-                return JSON.stringify(await this.productIds()) === JSON.stringify(ids);
+                const actual = await this.productIds();
+                return (
+                    actual.length === ids.length && actual.every((id, index) => id === ids[index])
+                );
             },
             { timeoutMsg: 'Каталог не показал ожидаемый набор товаров' },
         );

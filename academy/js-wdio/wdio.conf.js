@@ -1,9 +1,15 @@
+import { specs, suites } from './suites.js';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 const file = (path) => fileURLToPath(new URL(path, import.meta.url));
+// Launcher и worker получают один каталог. Другие прогоны используют собственный UUID.
+process.env.QA_DOWNLOAD_ID ??= randomUUID();
+export const downloads = file('../artifacts/downloads/' + process.env.QA_DOWNLOAD_ID);
 export const config = {
     runner: 'local',
     cacheDir: file('../artifacts/webdriver'),
-    specs: [file('./tests/[0-9][0-9]-*.spec.js')],
+    specs,
+    suites: { ...suites },
     maxInstances: 1,
     baseUrl: process.env.BASE_URL || 'http://127.0.0.1:8010',
     capabilities: [
@@ -11,6 +17,10 @@ export const config = {
             browserName: 'chrome',
             'wdio:enforceWebDriverClassic': true,
             'goog:chromeOptions': {
+                prefs: {
+                    'download.default_directory': downloads,
+                    'download.prompt_for_download': false,
+                },
                 args:
                     process.env.HEADED === '1'
                         ? ['--window-size=1280,900']
@@ -31,6 +41,10 @@ export const config = {
         for (const alias of ['pre', 'check', 'auto']) {
             globalThis[alias] = (...args) => globalThis.it(...args);
         }
+    },
+    async before() {
+        const { installExtensions } = await import('./core/extensions.js');
+        installExtensions();
     },
     beforeCommand: async function () {
         const delay = Number(process.env.SLOW_MO || 0);

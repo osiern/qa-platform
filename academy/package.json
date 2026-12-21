@@ -6,6 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "check:js": "node support/check-regression.mjs",
     "test:js": "wdio run js-wdio/wdio.conf.js",
     "answers:js": "wdio run js-wdio/wdio.conf.js",
     "practice:js": "npm run test:js",
@@ -28,7 +29,11 @@
     "@wdio/spec-reporter": "9.12.6",
     "allure": "3.22.1",
     "allure-playwright": "3.4.1",
+    "exceljs": "4.4.0",
+    "lodash": "4.18.1",
+    "moment-timezone": "0.6.0",
     "pg": "8.16.3",
+    "pngjs": "7.0.0",
     "prettier": "3.6.2",
     "redis": "5.8.2",
     "typescript": "5.9.3",

@@ -13,3 +13,6 @@ allure-pytest>=2.13,<3
 PyYAML>=6,<7
 pytest-xdist>=3.6,<4
 jsonschema>=4.23,<5
+
+openpyxl>=3.1.5,<4
+defusedxml>=0.7.1,<1

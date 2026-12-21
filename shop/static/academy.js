@@ -8,7 +8,7 @@ const tracks = {
     syntax:
       "it('Ввести email', async () => { await Shop.enterEmail(world.user.email); });\ncheck('Email виден', async () => { await expect(Shop.identity).toHaveText(world.user.email); });",
     rules:
-      "В файле один describe — один E2E, оформленный по шаблону рабочего проекта: метаданные в шапке, DATA, общие шаги из shared/. pre, it, auto и check регистрируют отдельные шаги Mocha; после упавшего шага остальные не выполняются (bail).",
+      "В файле один describe — один E2E, оформленный по шаблону рабочего проекта: метаданные в шапке, данные сценария, общие шаги из shared/. pre, it, auto и check регистрируют отдельные шаги Mocha. После упавшего шага остальные не выполняются (bail).",
   },
   ts: {
     title: "TypeScript + Playwright Test",
@@ -47,7 +47,25 @@ function node(tag, text, cls) {
   return element;
 }
 function progressKey(key, id) {
-  return key === "js" ? "wdio20-" + id : key + id;
+  if (key !== "js") return key + id;
+  return (
+    ([
+      "21",
+      "22",
+      "23",
+      "24",
+      "29",
+      "33",
+      "35",
+      "38",
+      "40",
+      "46",
+      "49",
+      "50",
+    ].includes(id)
+      ? "regression50-"
+      : "wdio20-") + id
+  );
 }
 const previousCases = [
   [1, 12],
@@ -73,6 +91,7 @@ const previousCases = [
 ];
 wdioCases.forEach(({ id }, index) => {
   const key = progressKey("js", id);
+  if (!previousCases[index]) return;
   done[key] ??= previousCases[index].every(
     (number) => done["js" + String(number).padStart(2, "0")] === true,
   );
@@ -89,7 +108,7 @@ function updateProgress() {
     0,
   );
   document.querySelector("#progress").textContent =
-    `Разобрано: ${total} / ${Object.keys(tracks).length * cases.length}`;
+    `Разобрано: ${total} / ${Object.keys(tracks).reduce((sum, key) => sum + casesFor(key).length, 0)}`;
 }
 function list(items) {
   const el = node("ol", null, "case-list");
@@ -161,6 +180,13 @@ function render() {
   }
   const track = tracks[selected];
   content.append(node("h2", track.title), node("p", track.rules));
+  if (selected === "js") {
+    const lesson = node("a", "Конспект JS и WDIO ↗");
+    lesson.href = "/static/wdio-theory.html";
+    const lab = node("a", "Открыть редактор уведомлений ↗");
+    lab.href = "/static/dispatch.html";
+    content.append(lesson, document.createTextNode(" · "), lab);
+  }
   const pom = node("details");
   const pomFile =
     selected === "py"
@@ -208,7 +234,14 @@ function render() {
   };
   term.append(copy);
   term.append(
-    node("p", "Решения 01–20 находятся в " + track.folder + "/tests/."),
+    node(
+      "p",
+      "Решения 01–" +
+        casesFor(selected).length +
+        " находятся в " +
+        track.folder +
+        "/tests/.",
+    ),
   );
   content.append(term);
   const example = node("details");
@@ -217,9 +250,24 @@ function render() {
     node("pre", track.syntax),
   );
   content.append(example);
+  const suite = node("select", null, "case-search");
+  const command = node("pre");
+  if (selected === "js") {
+    suite.id = "suite-filter";
+    suite.setAttribute("aria-label", "Раздел регресса");
+    suite.add(new Option("Все разделы", ""));
+    const groups = new Map(
+      wdioCases.map((item) => [item.js.split("/")[0], item.section]),
+    );
+    for (const [key, title] of groups)
+      suite.add(new Option(title + " · " + key, key));
+    command.id = "suite-command";
+    content.append(suite, command);
+    suite.onchange = draw;
+  }
   const search = node("input", null, "case-search");
   search.type = "search";
-  search.placeholder = "Найти сценарий или тему";
+  search.placeholder = "Номер, файл или тема";
   search.setAttribute("aria-label", "Поиск по учебным сценариям");
   content.append(search);
   const count = node("p", "", "status-line");
@@ -230,9 +278,25 @@ function render() {
   function draw() {
     container.replaceChildren();
     const query = search.value.trim().toLocaleLowerCase("ru");
-    const visible = casesFor(selected).filter((item) =>
-      (item.title + " " + item.topic).toLocaleLowerCase("ru").includes(query),
-    );
+    command.hidden = !suite.value;
+    command.textContent = suite.value
+      ? track.start + " -- --suite " + suite.value
+      : "";
+    const visible = casesFor(selected).filter((item) => {
+      if (suite.value && !item.js.startsWith(suite.value + "/")) return false;
+      return [
+        item.id,
+        item.title,
+        item.section,
+        item[selected],
+        item.topic,
+        ...item.actions,
+        ...item.expected,
+      ]
+        .join(" ")
+        .toLocaleLowerCase("ru")
+        .includes(query);
+    });
     count.textContent =
       "Сценариев: " + visible.length + " из " + casesFor(selected).length;
     for (const item of visible) {
@@ -240,7 +304,13 @@ function render() {
       const meta = node("div", null, "meta");
       const heading = node("div");
       heading.append(
-        node("div", "E2E " + item.id, "id"),
+        node(
+          "div",
+          "E2E " +
+            item.id +
+            (selected === "js" ? " · " + item.js.split("/")[0] : ""),
+          "id",
+        ),
         node("h3", item.title),
       );
       const label = node("label");
@@ -271,6 +341,21 @@ function render() {
         list(item.actions),
       );
       card.append(steps);
+      if (selected === "js") {
+        const lab = node(
+          "a",
+          item.page === "dispatch"
+            ? "Открыть редактор ↗"
+            : "Открыть магазин ↗",
+        );
+        lab.href = item.page === "dispatch" ? "/static/dispatch.html" : "/";
+        lab.target = "_blank";
+        lab.rel = "noopener";
+        card.append(
+          lab,
+          node("pre", "npm run test:js -- --spec js-wdio/tests/" + item.js),
+        );
+      }
       const checks = node("details");
       checks.append(
         node("summary", "Ожидаемые результаты (" + item.expected.length + ")"),
@@ -284,7 +369,7 @@ function render() {
         node(
           "p",
           selected === "js"
-            ? "Сравни решение с примером в js-wdio/tests."
+            ? "Сравни решение с примером в js-wdio/tests/" + item.js + "."
             : "Объясни выбор UI-проверки, подготовку данных, ожидания и очистку. Сравни тот же номер файла на других языках. Полные пояснения: academy/docs/INTERVIEW-E2E.md.",
         ),
       );
@@ -297,7 +382,7 @@ function render() {
   content.append(
     node(
       "p",
-      "Сравни один и тот же номер в JS, TS и Python. Обрати внимание на подготовку данных и ожидания.",
+      "В заданиях 01–20 сравни один и тот же номер в JS, TS и Python. Обрати внимание на подготовку данных и ожидания.",
       "notice",
     ),
   );

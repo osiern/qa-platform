@@ -1,6 +1,6 @@
 # Академия AQA: один магазин, три стека
 
-В каждом стеке реализованы [20 общих E2E](docs/CASES.md). Номер сценария совпадает во всех трёх папках. Каждый тест получает собственного пользователя и товары через API, а после прогона фикстура удаляет созданные данные.
+В каждом стеке реализованы [20 общих E2E](docs/CASES.md). Номер сценария совпадает во всех трёх папках. В этих 20 сценариях каждый тест получает собственного пользователя и товары через API, а после прогона фикстура удаляет созданные данные.
 
 ## Стенд
 
@@ -9,12 +9,17 @@
 
 - Магазин: http://127.0.0.1:8010/
 - Академия: http://127.0.0.1:8010/static/academy.html
+- [Конспект по JS и WebdriverIO из 24 глав](http://127.0.0.1:8010/static/wdio-theory.html) · [Карта приёмов](docs/WDIO-MAP.md)
+- [Уведомления заказов](http://127.0.0.1:8010/static/dispatch.html) — сценарии редактора и обмена XLSX. Предпросмотр без внешней отправки. Временные наборы Redis имеют срок жизни 30 минут.
+- [Регресс сайта](docs/WDIO-MAP.md) охватывает 50 JS-сценариев. После обновления пересобери web из корня проекта через `sh scripts/dc.sh up -d --build` и обнови зависимости в academy через `npm ci`.
 - Ещё 20 заданий: http://127.0.0.1:8010/static/scenarios.html
 - Swagger: http://127.0.0.1:8010/docs
 
 Пользователей для ручной практики можно зарегистрировать в UI. Тесты создают свои аккаунты. Все товары, заказы и оплата учебные.
 
 ## JS + WebdriverIO
+
+Если только начинаешь, открой [первый запуск](../shop/static/wdio-theory.html#start), повтори [тест с чистого листа](../shop/static/wdio-theory.html#first) и сравни [сценарий № 26](js-wdio/tests/history/26-stages.spec.js) с [разбором его 27 шагов](../shop/static/wdio-theory.html#walk). Для практики есть [задача на корзину с решением](../shop/static/wdio-theory.html#practice).
 
 Node.js 22+. Из `qa-platform/academy`:
 
@@ -24,9 +29,18 @@ npm run test:js
 npm run practice:js
 ```
 
-`npm run test:js` и `npm run practice:js` запускают те же 20 сценариев JS. [Условия и команды для отдельных тестов](docs/WDIO-PRACTICE.md).
+[Справочник по папкам и командам](docs/WDIO-MAP.md) · [Конспект для чтения без стенда](../shop/static/wdio-theory.html)
+
+```sh
+# Из academy
+npm run check:js
+npm run test:js -- --suite cart
+npm run test:js -- --spec js-wdio/tests/history/26-stages.spec.js
+```
+
+`npm run test:js` и `npm run practice:js` запускают 50 сценариев JS. [Условия и команды для отдельных тестов](docs/WDIO-PRACTICE.md).
 Один describe — один E2E. pre — подготовка, it — одно действие, auto — технический шаг, check — один expect. Как в рабочем проекте, pre/check/auto — глобальные алиасы it из `beforeSession` в `wdio.conf.js`, импортировать их не нужно. Включён `bail`: после первого упавшего шага остальные не выполняются, очистка в after выполняется.
-Для видимого окна: `HEADED=1 npm run test:js`. `npm run answers:js` — алиас запуска всех 20 сценариев, повторно запускать его после test:js не требуется.
+Для видимого окна: `HEADED=1 npm run test:js`. `npm run answers:js` — алиас запуска всех 50 сценариев, повторно запускать его после test:js не требуется.
 
 ## TS + Playwright Test
 

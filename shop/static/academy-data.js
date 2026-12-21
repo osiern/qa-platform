@@ -2,7 +2,7 @@ const cases = [
   {
     id: "01",
     title: "Авторизация: маска пароля, сессия и выход",
-    js: "01-login-session-logout.spec.js",
+    js: "auth/01-login-session-logout.spec.js",
     pre: "Пользователь с известным паролем",
     actions: [
       "Открыть магазин",
@@ -36,7 +36,7 @@ const cases = [
     id: "02",
     title:
       "Авторизация: повторная регистрация, неверный пароль и успешный вход",
-    js: "02-invalid-login.spec.js",
+    js: "auth/02-invalid-login.spec.js",
     pre: "Занятый email",
     actions: [
       "Открыть магазин",
@@ -65,7 +65,7 @@ const cases = [
   {
     id: "03",
     title: "Каталог: ошибка диапазона, равные цены и обе границы",
-    js: "03-price-filter-boundary.spec.js",
+    js: "catalog/03-price-filter-boundary.spec.js",
     pre: "Три товара по 1234, 1334 и 1434 ₽",
     actions: [
       "Открыть магазин",
@@ -101,7 +101,7 @@ const cases = [
   {
     id: "04",
     title: "Каталог: сортировка товаров по возрастанию цены",
-    js: "04-product-sorting.spec.js",
+    js: "catalog/04-product-sorting.spec.js",
     pre: "Три разных цены",
     actions: [
       "Открыть магазин",
@@ -119,7 +119,7 @@ const cases = [
   {
     id: "05",
     title: "Каталог: пагинация и сброс со второй страницы",
-    js: "05-catalog-pagination.spec.js",
+    js: "catalog/05-catalog-pagination.spec.js",
     pre: "Четыре товара",
     actions: [
       "Открыть магазин",
@@ -150,7 +150,7 @@ const cases = [
   {
     id: "06",
     title: "Заказы: пересчёт скидки и округление до копейки",
-    js: "06-purchase-with-discount.spec.js",
+    js: "cart/06-purchase-with-discount.spec.js",
     pre: "Цена 123401 копейка, в корзине одна единица",
     actions: [
       "Открыть магазин",
@@ -187,7 +187,7 @@ const cases = [
   {
     id: "07",
     title: "Корзина: лимит остатка и синхронизация вкладок",
-    js: "07-cart-stock-limit.spec.js",
+    js: "cart/07-cart-stock-limit.spec.js",
     pre: "В корзине товар с остатком 10",
     actions: [
       "Открыть магазин",
@@ -231,7 +231,7 @@ const cases = [
   {
     id: "08",
     title: "Заказы: границы адреса и исправление ошибки",
-    js: "08-checkout-address-validation.spec.js",
+    js: "orders/08-checkout-address-validation.spec.js",
     pre: "В корзине один товар",
     actions: [
       "Открыть магазин",
@@ -275,7 +275,7 @@ const cases = [
   {
     id: "09",
     title: "Оплата: асинхронная оплата переводит заказ в paid",
-    js: "09-async-payment.spec.js",
+    js: "orders/09-async-payment.spec.js",
     pre: "Новый заказ",
     actions: [
       "Открыть магазин",
@@ -307,7 +307,7 @@ const cases = [
   {
     id: "10",
     title: "Заказы: отмена и возврат последней единицы на склад",
-    js: "10-cancel-order.spec.js",
+    js: "orders/10-cancel-order.spec.js",
     pre: "Одна единица на складе",
     actions: [
       "Открыть магазин",
@@ -352,7 +352,7 @@ const cases = [
   {
     id: "11",
     title: "Заказы: покупка без скидки и предпросмотр в iframe",
-    js: "11-full-price.spec.js",
+    js: "orders/11-full-price.spec.js",
     pre: "Один товар без скидки",
     actions: [
       "Открыть магазин",
@@ -392,7 +392,7 @@ const cases = [
   {
     id: "12",
     title: "Доступ: гостю закрыты корзина, заказы и профиль",
-    js: "12-guest-access.spec.js",
+    js: "auth/12-guest-access.spec.js",
     pre: "Гость с подготовленным аккаунтом",
     actions: [
       "Открыть магазин",
@@ -424,7 +424,7 @@ const cases = [
   {
     id: "13",
     title: "Каталог: поиск по Enter после пустого результата",
-    js: "13-keyboard-search.spec.js",
+    js: "catalog/13-keyboard-search.spec.js",
     pre: "Товар с уникальным названием",
     actions: [
       "Открыть магазин",
@@ -441,7 +441,7 @@ const cases = [
   {
     id: "14",
     title: "Каталог: пересечение категории, цены и наличия",
-    js: "14-combined-filters.spec.js",
+    js: "catalog/14-combined-filters.spec.js",
     pre: "Создай 4 товара. У первого 1234 ₽, у второго 1200 ₽ и нулевой остаток, третий из аудио за 1200 ₽, четвёртый дороже первого. Остальные из аксессуаров",
     actions: [
       "Открыть магазин",
@@ -466,7 +466,7 @@ const cases = [
   {
     id: "15",
     title: "Каталог: просмотр товара и возврат фокуса по Escape",
-    js: "15-details-focus.spec.js",
+    js: "catalog/15-details-focus.spec.js",
     pre: "Найден один товар",
     actions: [
       "Открыть магазин",
@@ -497,7 +497,7 @@ const cases = [
   {
     id: "16",
     title: "Избранное: сохранение после обновления и удаление под фильтром",
-    js: "16-favorites.spec.js",
+    js: "catalog/16-favorites.spec.js",
     pre: "Два товара одного пользователя",
     actions: [
       "Открыть магазин",
@@ -530,7 +530,7 @@ const cases = [
   {
     id: "17",
     title: "Профиль: границы длины и нормализация имени",
-    js: "17-profile-boundaries.spec.js",
+    js: "auth/17-profile-boundaries.spec.js",
     pre: "Авторизованный пользователь",
     actions: [
       "Открыть магазин",
@@ -570,7 +570,7 @@ const cases = [
   {
     id: "18",
     title: "Корзина: удаление одной из двух разных позиций",
-    js: "18-cart-lines.spec.js",
+    js: "cart/18-cart-lines.spec.js",
     pre: "Два разных товара",
     actions: [
       "Открыть магазин",
@@ -604,7 +604,7 @@ const cases = [
   {
     id: "19",
     title: "Корзина: ошибочный код отменяет прежнюю скидку",
-    js: "19-coupon-rejection.spec.js",
+    js: "cart/19-coupon-rejection.spec.js",
     pre: "Один товар в корзине",
     actions: [
       "Открыть магазин",
@@ -639,7 +639,7 @@ const cases = [
   {
     id: "20",
     title: "Заказы: пустая выборка и восстановление отменённого заказа",
-    js: "20-order-filter.spec.js",
+    js: "orders/20-order-filter.spec.js",
     pre: "Новый заказ с известной суммой",
     actions: [
       "Открыть магазин",

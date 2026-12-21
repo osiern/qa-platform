@@ -10,6 +10,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictInt, field_validator
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
+from shop.dispatch import router as dispatch_router
+from shop.templates import router as templates_router
 from shop.db import Session, User, Product, Order, OrderItem, Outbox
 from shop.security import cache, hash_password, verify_password, session_user
 from shop.settings import SESSION_TTL
@@ -174,7 +176,7 @@ def products(q: str = '', category: str = '', sort: str = Query('id', pattern='^
     with Session() as db:
         query = select(Product).where(Product.active.is_(True))
         if q:
-            query = query.where(Product.name.ilike('%' + q + '%'))
+            query = query.where(Product.name.icontains(q, autoescape=True))
         if category:
             query = query.where(Product.category == category)
         ordering = {'id': Product.id, 'price_asc': Product.price.asc(), 'price_desc': Product.price.desc()}[sort]
@@ -330,3 +332,7 @@ def pay(oid: int, user=Depends(current_user)):
             db.add(Outbox(event_id=event_id, order_id=oid,
                 payload=dict(event_id=event_id, order_id=oid, amount=order.total)))
         return dict(id=oid, status=order.status)
+
+
+app.include_router(dispatch_router)
+app.include_router(templates_router)

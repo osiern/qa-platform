@@ -6,7 +6,7 @@
 
 ## 01. Авторизация: маска пароля, сессия и выход
 
-[JS](../js-wdio/tests/01-login-session-logout.spec.js) · [TS](../ts-playwright/tests/01-login-session-logout.spec.ts) · [PY](../python-playwright/tests/test_01_login_session_logout.py)
+[JS](../js-wdio/tests/auth/01-login-session-logout.spec.js) · [TS](../ts-playwright/tests/01-login-session-logout.spec.ts) · [PY](../python-playwright/tests/test_01_login_session_logout.py)
 
 Пользователь с известным паролем
 
@@ -36,7 +36,7 @@
 
 ## 02. Авторизация: повторная регистрация, неверный пароль и успешный вход
 
-[JS](../js-wdio/tests/02-invalid-login.spec.js) · [TS](../ts-playwright/tests/02-invalid-login.spec.ts) · [PY](../python-playwright/tests/test_02_invalid_login.py)
+[JS](../js-wdio/tests/auth/02-invalid-login.spec.js) · [TS](../ts-playwright/tests/02-invalid-login.spec.ts) · [PY](../python-playwright/tests/test_02_invalid_login.py)
 
 Занятый email
 
@@ -62,7 +62,7 @@
 
 ## 03. Каталог: ошибка диапазона, равные цены и обе границы
 
-[JS](../js-wdio/tests/03-price-filter-boundary.spec.js) · [TS](../ts-playwright/tests/03-price-filter-boundary.spec.ts) · [PY](../python-playwright/tests/test_03_price_filter_boundary.py)
+[JS](../js-wdio/tests/catalog/03-price-filter-boundary.spec.js) · [TS](../ts-playwright/tests/03-price-filter-boundary.spec.ts) · [PY](../python-playwright/tests/test_03_price_filter_boundary.py)
 
 Три товара по 1234, 1334 и 1434 ₽
 
@@ -94,11 +94,13 @@
 
 <a id="04"></a>
 
-## 04. Каталог: сортировка товаров по возрастанию цены
+## 04. Каталог: сортировка в обе стороны
 
-[JS](../js-wdio/tests/04-product-sorting.spec.js) · [TS](../ts-playwright/tests/04-product-sorting.spec.ts) · [PY](../python-playwright/tests/test_04_product_sorting.py)
+[JS](../js-wdio/tests/catalog/04-product-sorting.spec.js) · [TS](../ts-playwright/tests/04-product-sorting.spec.ts) · [PY](../python-playwright/tests/test_04_product_sorting.py)
 
-Три разных цены
+В JS четыре товара, два с одинаковой ценой. В обоих направлениях сравниваем цены и ID всех карточек. При равной цене первым остаётся меньший ID. После сброса проверяем значение поля сортировки.
+
+Общая часть сценария для трёх стеков (в TS и Python три разные цены)
 
 - `pre` Открыть магазин
 - `it` Ввести общий префикс своих товаров
@@ -116,7 +118,7 @@
 
 ## 05. Каталог: пагинация и сброс со второй страницы
 
-[JS](../js-wdio/tests/05-catalog-pagination.spec.js) · [TS](../ts-playwright/tests/05-catalog-pagination.spec.ts) · [PY](../python-playwright/tests/test_05_catalog_pagination.py)
+[JS](../js-wdio/tests/catalog/05-catalog-pagination.spec.js) · [TS](../ts-playwright/tests/05-catalog-pagination.spec.ts) · [PY](../python-playwright/tests/test_05_catalog_pagination.py)
 
 Четыре товара
 
@@ -147,7 +149,7 @@
 
 ## 06. Заказы: пересчёт скидки и округление до копейки
 
-[JS](../js-wdio/tests/06-purchase-with-discount.spec.js) · [TS](../ts-playwright/tests/06-purchase-with-discount.spec.ts) · [PY](../python-playwright/tests/test_06_purchase_with_discount.py)
+[JS](../js-wdio/tests/cart/06-purchase-with-discount.spec.js) · [TS](../ts-playwright/tests/06-purchase-with-discount.spec.ts) · [PY](../python-playwright/tests/test_06_purchase_with_discount.py)
 
 Цена 123401 копейка, в корзине одна единица
 
@@ -181,7 +183,7 @@
 
 ## 07. Корзина: лимит остатка и синхронизация вкладок
 
-[JS](../js-wdio/tests/07-cart-stock-limit.spec.js) · [TS](../ts-playwright/tests/07-cart-stock-limit.spec.ts) · [PY](../python-playwright/tests/test_07_cart_stock_limit.py)
+[JS](../js-wdio/tests/cart/07-cart-stock-limit.spec.js) · [TS](../ts-playwright/tests/07-cart-stock-limit.spec.ts) · [PY](../python-playwright/tests/test_07_cart_stock_limit.py)
 
 В корзине товар с остатком 10
 
@@ -222,7 +224,7 @@
 
 ## 08. Заказы: границы адреса и исправление ошибки
 
-[JS](../js-wdio/tests/08-checkout-address-validation.spec.js) · [TS](../ts-playwright/tests/08-checkout-address-validation.spec.ts) · [PY](../python-playwright/tests/test_08_checkout_address_validation.py)
+[JS](../js-wdio/tests/orders/08-checkout-address-validation.spec.js) · [TS](../ts-playwright/tests/08-checkout-address-validation.spec.ts) · [PY](../python-playwright/tests/test_08_checkout_address_validation.py)
 
 В корзине один товар
 
@@ -263,7 +265,7 @@
 
 ## 09. Оплата: асинхронная оплата переводит заказ в paid
 
-[JS](../js-wdio/tests/09-async-payment.spec.js) · [TS](../ts-playwright/tests/09-async-payment.spec.ts) · [PY](../python-playwright/tests/test_09_async_payment.py)
+[JS](../js-wdio/tests/orders/09-async-payment.spec.js) · [TS](../ts-playwright/tests/09-async-payment.spec.ts) · [PY](../python-playwright/tests/test_09_async_payment.py)
 
 Новый заказ
 
@@ -293,7 +295,7 @@
 
 ## 10. Заказы: отмена и возврат последней единицы на склад
 
-[JS](../js-wdio/tests/10-cancel-order.spec.js) · [TS](../ts-playwright/tests/10-cancel-order.spec.ts) · [PY](../python-playwright/tests/test_10_cancel_order.py)
+[JS](../js-wdio/tests/orders/10-cancel-order.spec.js) · [TS](../ts-playwright/tests/10-cancel-order.spec.ts) · [PY](../python-playwright/tests/test_10_cancel_order.py)
 
 Одна единица на складе
 
@@ -335,7 +337,7 @@
 
 ## 11. Заказы: покупка без скидки и предпросмотр в iframe
 
-[JS](../js-wdio/tests/11-full-price.spec.js) · [TS](../ts-playwright/tests/11-full-price.spec.ts) · [PY](../python-playwright/tests/test_11_full_price.py)
+[JS](../js-wdio/tests/orders/11-full-price.spec.js) · [TS](../ts-playwright/tests/11-full-price.spec.ts) · [PY](../python-playwright/tests/test_11_full_price.py)
 
 Один товар без скидки
 
@@ -372,7 +374,7 @@
 
 ## 12. Доступ: гостю закрыты корзина, заказы и профиль
 
-[JS](../js-wdio/tests/12-guest-access.spec.js) · [TS](../ts-playwright/tests/12-guest-access.spec.ts) · [PY](../python-playwright/tests/test_12_guest_access.py)
+[JS](../js-wdio/tests/auth/12-guest-access.spec.js) · [TS](../ts-playwright/tests/12-guest-access.spec.ts) · [PY](../python-playwright/tests/test_12_guest_access.py)
 
 Гость с подготовленным аккаунтом
 
@@ -401,7 +403,7 @@
 
 ## 13. Каталог: поиск по Enter после пустого результата
 
-[JS](../js-wdio/tests/13-keyboard-search.spec.js) · [TS](../ts-playwright/tests/13-keyboard-search.spec.ts) · [PY](../python-playwright/tests/test_13_keyboard_search.py)
+[JS](../js-wdio/tests/catalog/13-keyboard-search.spec.js) · [TS](../ts-playwright/tests/13-keyboard-search.spec.ts) · [PY](../python-playwright/tests/test_13_keyboard_search.py)
 
 Товар с уникальным названием
 
@@ -420,7 +422,7 @@
 
 ## 14. Каталог: пересечение категории, цены и наличия
 
-[JS](../js-wdio/tests/14-combined-filters.spec.js) · [TS](../ts-playwright/tests/14-combined-filters.spec.ts) · [PY](../python-playwright/tests/test_14_combined_filters.py)
+[JS](../js-wdio/tests/catalog/14-combined-filters.spec.js) · [TS](../ts-playwright/tests/14-combined-filters.spec.ts) · [PY](../python-playwright/tests/test_14_combined_filters.py)
 
 Создай 4 товара. У первого 1234 ₽, у второго 1200 ₽ и нулевой остаток, третий из аудио за 1200 ₽, четвёртый дороже первого. Остальные из аксессуаров
 
@@ -443,7 +445,7 @@
 
 ## 15. Каталог: просмотр товара и возврат фокуса по Escape
 
-[JS](../js-wdio/tests/15-details-focus.spec.js) · [TS](../ts-playwright/tests/15-details-focus.spec.ts) · [PY](../python-playwright/tests/test_15_details_focus.py)
+[JS](../js-wdio/tests/catalog/15-details-focus.spec.js) · [TS](../ts-playwright/tests/15-details-focus.spec.ts) · [PY](../python-playwright/tests/test_15_details_focus.py)
 
 Найден один товар
 
@@ -471,7 +473,7 @@
 
 ## 16. Избранное: сохранение после обновления и удаление под фильтром
 
-[JS](../js-wdio/tests/16-favorites.spec.js) · [TS](../ts-playwright/tests/16-favorites.spec.ts) · [PY](../python-playwright/tests/test_16_favorites.py)
+[JS](../js-wdio/tests/catalog/16-favorites.spec.js) · [TS](../ts-playwright/tests/16-favorites.spec.ts) · [PY](../python-playwright/tests/test_16_favorites.py)
 
 Два товара одного пользователя
 
@@ -502,7 +504,7 @@
 
 ## 17. Профиль: границы длины и нормализация имени
 
-[JS](../js-wdio/tests/17-profile-boundaries.spec.js) · [TS](../ts-playwright/tests/17-profile-boundaries.spec.ts) · [PY](../python-playwright/tests/test_17_profile_boundaries.py)
+[JS](../js-wdio/tests/auth/17-profile-boundaries.spec.js) · [TS](../ts-playwright/tests/17-profile-boundaries.spec.ts) · [PY](../python-playwright/tests/test_17_profile_boundaries.py)
 
 Авторизованный пользователь
 
@@ -540,7 +542,7 @@
 
 ## 18. Корзина: удаление одной из двух разных позиций
 
-[JS](../js-wdio/tests/18-cart-lines.spec.js) · [TS](../ts-playwright/tests/18-cart-lines.spec.ts) · [PY](../python-playwright/tests/test_18_cart_lines.py)
+[JS](../js-wdio/tests/cart/18-cart-lines.spec.js) · [TS](../ts-playwright/tests/18-cart-lines.spec.ts) · [PY](../python-playwright/tests/test_18_cart_lines.py)
 
 Два разных товара
 
@@ -571,7 +573,7 @@
 
 ## 19. Корзина: ошибочный код отменяет прежнюю скидку
 
-[JS](../js-wdio/tests/19-coupon-rejection.spec.js) · [TS](../ts-playwright/tests/19-coupon-rejection.spec.ts) · [PY](../python-playwright/tests/test_19_coupon_rejection.py)
+[JS](../js-wdio/tests/cart/19-coupon-rejection.spec.js) · [TS](../ts-playwright/tests/19-coupon-rejection.spec.ts) · [PY](../python-playwright/tests/test_19_coupon_rejection.py)
 
 Один товар в корзине
 
@@ -604,7 +606,7 @@
 
 ## 20. Заказы: пустая выборка и восстановление отменённого заказа
 
-[JS](../js-wdio/tests/20-order-filter.spec.js) · [TS](../ts-playwright/tests/20-order-filter.spec.ts) · [PY](../python-playwright/tests/test_20_order_filter.py)
+[JS](../js-wdio/tests/orders/20-order-filter.spec.js) · [TS](../ts-playwright/tests/20-order-filter.spec.ts) · [PY](../python-playwright/tests/test_20_order_filter.py)
 
 Новый заказ с известной суммой
 

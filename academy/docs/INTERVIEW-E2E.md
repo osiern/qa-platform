@@ -4,61 +4,63 @@
 
 ## 01. Авторизация: вход, сохранение сессии после обновления и выход
 
-Файл: `js-wdio/tests/01-login-session-logout.spec.js`.
+Файл: `js-wdio/tests/auth/01-login-session-logout.spec.js`.
 
 Что обсудить: Сессия и где она хранится (токен в localStorage, сессия в Redis); зачем проверять состояние после обновления страницы; почему выход подтверждают два факта — форма видна и email исчез; изоляция browser context между тестами.
 
 ## 02. Авторизация: неверный пароль не открывает аккаунт
 
-Файл: `js-wdio/tests/02-invalid-login.spec.js`.
+Файл: `js-wdio/tests/auth/02-invalid-login.spec.js`.
 
 Что обсудить: Негативный сценарий и отсутствие побочного эффекта; одинаковая ошибка для неверного email и пароля защищает от перебора пользователей; почему одного текста ошибки мало — нужно доказать, что вход не произошёл.
 
 ## 03. Каталог: обе границы диапазона цен включены в фильтр
 
-Файл: `js-wdio/tests/03-price-filter-boundary.spec.js`.
+Файл: `js-wdio/tests/catalog/03-price-filter-boundary.spec.js`.
 
 Что обсудить: Классы эквивалентности и граничные значения; обе границы включены; зачем нужен товар за границей — без него «фильтр, который ничего не делает» тоже прошёл бы; рубли в поле и копейки в данных.
 
-## 04. Каталог: сортировка товаров по возрастанию цены
+## 04. Каталог: сортировка в обе стороны
 
-Файл: `js-wdio/tests/04-product-sorting.spec.js`.
+Файл: `js-wdio/tests/catalog/04-product-sorting.spec.js`.
+
+В JS четыре товара, два с одинаковой ценой. В обоих направлениях сравниваем цены и ID всех карточек. При равной цене первым остаётся меньший ID. После сброса проверяем значение поля сортировки.
 
 Что обсудить: Сравнение массивов целиком, а не первого элемента; почему сначала задаётся обратный порядок — иначе тест проходит без сортировки; ожидание стабильного результата перерисовки.
 
 ## 05. Каталог: переход между страницами без дублей и пропусков
 
-Файл: `js-wdio/tests/05-catalog-pagination.spec.js`.
+Файл: `js-wdio/tests/catalog/05-catalog-pagination.spec.js`.
 
 Что обсудить: Нет дублей и пропусков между страницами; первая, последняя и неполная страница; состояние кнопок Назад/Далее; почему точный набор данных создаётся через API, а не берётся со стенда.
 
 ## 06. Заказы: покупка со скидкой 10% по промокоду
 
-Файл: `js-wdio/tests/06-purchase-with-discount.spec.js`.
+Файл: `js-wdio/tests/cart/06-purchase-with-discount.spec.js`.
 
 Что обсудить: Бизнес-критичный путь — кандидат в smoke; деньги в целых копейках и правило округления; сумма проверяется дважды — в корзине и в заказе; побочный эффект: корзина очищена после покупки.
 
 ## 07. Корзина: количество больше остатка отклоняется, корзина сохраняется
 
-Файл: `js-wdio/tests/07-cart-stock-limit.spec.js`.
+Файл: `js-wdio/tests/cart/07-cart-stock-limit.spec.js`.
 
 Что обсудить: Серверная валидация против клиентской; ответ 409 и откат интерфейса к сохранённому значению; граница «остаток + 1»; состояние корзины в Redis переживает обновление страницы.
 
 ## 08. Заказы: адрес короче 5 символов не создаёт заказ
 
-Файл: `js-wdio/tests/08-checkout-address-validation.spec.js`.
+Файл: `js-wdio/tests/orders/08-checkout-address-validation.spec.js`.
 
 Что обсудить: Граница 4/5 символов (следующее задание — 300/301); aria-invalid и доступность ошибок; как доказать, что действие не произошло: заказа нет, товар остался в корзине.
 
 ## 09. Оплата: асинхронная оплата переводит заказ в paid
 
-Файл: `js-wdio/tests/09-async-payment.spec.js`.
+Файл: `js-wdio/tests/orders/09-async-payment.spec.js`.
 
 Что обсудить: Асинхронность и eventual consistency: outbox → Kafka → worker; ожидание конечного состояния вместо sleep; почему не проверяют промежуточный payment_pending; таймауты и источник флаки-тестов.
 
 ## 10. Заказы: отмена требует подтверждения и возвращает остаток
 
-Файл: `js-wdio/tests/10-cancel-order.spec.js`.
+Файл: `js-wdio/tests/orders/10-cancel-order.spec.js`.
 
 Что обсудить: Модальное окно подтверждения и отказ от действия; переходы статусов new → cancelled; проверка побочного эффекта — остаток вернулся; контрольная проверка до действия (остаток уменьшился), чтобы финальная не была пустой.
 
@@ -82,26 +84,26 @@
 
 | JS | TS | Python |
 | --- | --- | --- |
-| `01-login-session-logout.spec.js` | `01-login-session-logout.spec.ts` | `test_01_login_session_logout.py` |
-| `02-invalid-login.spec.js` | `02-invalid-login.spec.ts` | `test_02_invalid_login.py` |
-| `03-price-filter-boundary.spec.js` | `03-price-filter-boundary.spec.ts` | `test_03_price_filter_boundary.py` |
-| `04-product-sorting.spec.js` | `04-product-sorting.spec.ts` | `test_04_product_sorting.py` |
-| `05-catalog-pagination.spec.js` | `05-catalog-pagination.spec.ts` | `test_05_catalog_pagination.py` |
-| `06-purchase-with-discount.spec.js` | `06-purchase-with-discount.spec.ts` | `test_06_purchase_with_discount.py` |
-| `07-cart-stock-limit.spec.js` | `07-cart-stock-limit.spec.ts` | `test_07_cart_stock_limit.py` |
-| `08-checkout-address-validation.spec.js` | `08-checkout-address-validation.spec.ts` | `test_08_checkout_address_validation.py` |
-| `09-async-payment.spec.js` | `09-async-payment.spec.ts` | `test_09_async_payment.py` |
-| `10-cancel-order.spec.js` | `10-cancel-order.spec.ts` | `test_10_cancel_order.py` |
-| `11-full-price.spec.js` | `11-full-price.spec.ts` | `test_11_full_price.py` |
-| `12-guest-access.spec.js` | `12-guest-access.spec.ts` | `test_12_guest_access.py` |
-| `13-keyboard-search.spec.js` | `13-keyboard-search.spec.ts` | `test_13_keyboard_search.py` |
-| `14-combined-filters.spec.js` | `14-combined-filters.spec.ts` | `test_14_combined_filters.py` |
-| `15-details-focus.spec.js` | `15-details-focus.spec.ts` | `test_15_details_focus.py` |
-| `16-favorites.spec.js` | `16-favorites.spec.ts` | `test_16_favorites.py` |
-| `17-profile-boundaries.spec.js` | `17-profile-boundaries.spec.ts` | `test_17_profile_boundaries.py` |
-| `18-cart-lines.spec.js` | `18-cart-lines.spec.ts` | `test_18_cart_lines.py` |
-| `19-coupon-rejection.spec.js` | `19-coupon-rejection.spec.ts` | `test_19_coupon_rejection.py` |
-| `20-order-filter.spec.js` | `20-order-filter.spec.ts` | `test_20_order_filter.py` |
+| `auth/01-login-session-logout.spec.js` | `01-login-session-logout.spec.ts` | `test_01_login_session_logout.py` |
+| `auth/02-invalid-login.spec.js` | `02-invalid-login.spec.ts` | `test_02_invalid_login.py` |
+| `catalog/03-price-filter-boundary.spec.js` | `03-price-filter-boundary.spec.ts` | `test_03_price_filter_boundary.py` |
+| `catalog/04-product-sorting.spec.js` | `04-product-sorting.spec.ts` | `test_04_product_sorting.py` |
+| `catalog/05-catalog-pagination.spec.js` | `05-catalog-pagination.spec.ts` | `test_05_catalog_pagination.py` |
+| `cart/06-purchase-with-discount.spec.js` | `06-purchase-with-discount.spec.ts` | `test_06_purchase_with_discount.py` |
+| `cart/07-cart-stock-limit.spec.js` | `07-cart-stock-limit.spec.ts` | `test_07_cart_stock_limit.py` |
+| `orders/08-checkout-address-validation.spec.js` | `08-checkout-address-validation.spec.ts` | `test_08_checkout_address_validation.py` |
+| `orders/09-async-payment.spec.js` | `09-async-payment.spec.ts` | `test_09_async_payment.py` |
+| `orders/10-cancel-order.spec.js` | `10-cancel-order.spec.ts` | `test_10_cancel_order.py` |
+| `orders/11-full-price.spec.js` | `11-full-price.spec.ts` | `test_11_full_price.py` |
+| `auth/12-guest-access.spec.js` | `12-guest-access.spec.ts` | `test_12_guest_access.py` |
+| `catalog/13-keyboard-search.spec.js` | `13-keyboard-search.spec.ts` | `test_13_keyboard_search.py` |
+| `catalog/14-combined-filters.spec.js` | `14-combined-filters.spec.ts` | `test_14_combined_filters.py` |
+| `catalog/15-details-focus.spec.js` | `15-details-focus.spec.ts` | `test_15_details_focus.py` |
+| `catalog/16-favorites.spec.js` | `16-favorites.spec.ts` | `test_16_favorites.py` |
+| `auth/17-profile-boundaries.spec.js` | `17-profile-boundaries.spec.ts` | `test_17_profile_boundaries.py` |
+| `cart/18-cart-lines.spec.js` | `18-cart-lines.spec.ts` | `test_18_cart_lines.py` |
+| `cart/19-coupon-rejection.spec.js` | `19-coupon-rejection.spec.ts` | `test_19_coupon_rejection.py` |
+| `orders/20-order-filter.spec.js` | `20-order-filter.spec.ts` | `test_20_order_filter.py` |
 
 Playwright и pytest не требуют разбивать сценарий на отдельные зависимые тесты. В них один E2E остаётся одним test, шаги видны в отчёте. В WebdriverIO каждый шаг — отдельный it, поэтому включён bail. Python использует snake_case и sync API, TypeScript — async/await и Locator.
 

@@ -4,8 +4,9 @@
 
 | Этап | Изучаешь | Практика | Готовность |
 | --- | --- | --- | --- |
-| 1 | JS: const/let, объекты, массивы, функции, Promise | Покупка без промокода в js-wdio/tests/11-full-price.spec.js | Объясняешь каждую строку, пишешь свой Page Object |
+| 1 | JS: const/let, объекты, массивы, функции, Promise | Покупка без промокода в js-wdio/tests/orders/11-full-price.spec.js | Объясняешь каждую строку, пишешь свой Page Object |
 | 2 | WebdriverIO/Mocha: hooks, локаторы, ожидания, Allure | Позитивный и негативный вход, корзина, один тест на сохранение | Нет слепых пауз и пустых зелёных проверок |
+| 2а | [JS и WDIO углублённо](WDIO-MAP.md) | 21–50, регресс магазина, редактор и Excel | Самостоятельно собираешь № 26 и № 44, объясняешь область поиска и время регистрации шагов |
 | 3 | TS: типы, интерфейсы, Locator; Playwright Test | Те же 20 E2E в ts-playwright/tests | typecheck проходит; понимаешь fixtures и изоляцию context |
 | 4 | Python: функции, классы, dict/list, with, pytest | Те же 20 E2E в python-playwright/tests | Отличаешь fixture от test; параметризуешь валидацию |
 | 5 | HTTP/REST, httpx, JSON, статусы и контракты | `backend-api-tests/tests/api/test_http_api.py` | Проверяешь статусы, схемы, валидацию, права и бизнес-сценарии |

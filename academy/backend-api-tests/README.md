@@ -58,5 +58,4 @@ Push and pull request runs execute the full regression suite with two pytest wor
 
 ## Known application defects
 
-- Product search does not escape `%` and `_` in `ILIKE`; the API test records this as a strict expected failure.
 - A malformed Kafka payment event can stop the worker; the current application has no dead-letter queue.

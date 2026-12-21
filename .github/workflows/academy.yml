@@ -56,6 +56,7 @@ jobs:
         working-directory: academy
         run: |
           npm run typecheck
+          npm run check:js
           npm run test:js
           npm run test:ts
       - name: Run Python E2E

@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Как устроены автотесты QA Market · JS + WebdriverIO</title>
+    <link rel="stylesheet" href="wdio-guide.css" />
+    <script defer src="wdio-cases.js?v=folders"></script>
+    <script defer src="wdio-guide.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="academy.html">← QA Market / Задания</a
+      ><a href="dispatch.html">Редактор уведомлений ↗</a>
+    </header>
+    <main>
+      <nav aria-label="Оглавление">
+        <label for="lookup">Найти главу</label>
+        <input type="search" id="lookup" placeholder="Например, await" />
+        <ol id="toc"></ol>
+        <p id="nothing" hidden>
+          Нет совпадений. Попробуй номер теста или имя метода.
+        </p>
+      </nav>
+      <article>
+        <div class="intro">
+          <small>ПРАКТИКУМ · JAVASCRIPT + WEBDRIVERIO</small>
+          <h1>Как читать и писать автотесты QA Market</h1>
+          <p>
+            Начнём с одной кнопки. Затем разберём, как из нескольких строк в
+            файле № 26 получаются 27 шагов в отчёте. В конце ты соберёшь
+            собственный тест с подготовкой данных, действиями и очисткой.
+          </p>
+          <a href="#start">Первый запуск</a> · <a href="#walk">Разбор № 26</a> ·
+          <a href="#debug">Упал тест</a> · <a href="#practice">Своя задача</a>
+        </div>
+        <section id="start">
+          <h2>Первый запуск</h2>
+          <p>
+            В терминале открой <code>qa-platform</code>. Из него запускаются
+            сервисы Docker. Вложенная папка <code>academy</code> содержит
+            package.json с командами тестов. Все команды npm ниже выполняются
+            именно там.
+          </p>
+          <pre><code>cd ~/learn-works/qa-platform
+sh scripts/dc.sh up -d --build --wait
+sh scripts/dc.sh ps
+cd academy
+node -v
+npm ci
+npm run check:js</code></pre>
+          <p>
+            Нужны Node.js 22 или новее, Chrome и запущенный Docker. Если уже
+            работаешь с настроенным проектом, достаточно проверить состояние
+            стенда. Повторяй npm ci при первом запуске и после изменения
+            lock-файла. Команда пересоздаёт node_modules, поэтому сначала
+            останови текущий прогон.
+          </p>
+          <p>
+            Открой <a href="http://127.0.0.1:8010/">магазин</a> и
+            <a href="http://127.0.0.1:8010/static/dispatch.html">редактор</a>.
+            Во втором нажми «Запустить». Должны появиться три карточки. Теперь
+            выполни короткий сценарий из папки history.
+          </p>
+          <pre><code>HEADED=1 SLOW_MO=120 npm run test:js -- --spec js-wdio/tests/history/27-outputs.spec.js</code></pre>
+          <p>
+            Chrome откроется, по очереди раскроет три Output и закроется. В
+            конце терминал покажет <code>1 passed, 1 total</code> для файлов.
+            Выше будет несколько зелёных строк для шагов. Если страница не
+            открывается или браузер не стартует, переходи к
+            <a href="#debug">диагностике</a>.
+          </p>
+          <details>
+            <summary>Чем отличаются check:js и test:js?</summary>
+            <p>
+              Первый запускает проверку структуры без браузера. Второй запускает
+              WDIO и выполняет действия. Зелёная проверка путей ничего не
+              говорит об оплате заказа.
+            </p>
+          </details>
+        </section>
+        <section id="folders">
+          <h2>Как найти и запустить нужный тест</h2>
+          <p>
+            В <code>academy/js-wdio/tests/</code> десять папок. Выбирай по
+            риску. Если промокод неверно меняет сумму, смотри cart. Если после
+            оплаты можно отменить заказ, смотри orders. Номер один и тот же в
+            файле, на сайте и в <code>docs/WDIO-PRACTICE.md</code>.
+          </p>
+          <div class="picker">
+            <label for="folder">Раздел проверки</label
+            ><select id="folder"></select>
+            <label for="example">Пример из проекта</label
+            ><select id="example"></select>
+            <p id="goal"></p>
+            <small>ТОЛЬКО ЭТОТ ФАЙЛ</small>
+            <pre><code id="single"></code></pre>
+            <small>ВСЯ ПАПКА</small>
+            <pre><code id="group"></code></pre>
+          </div>
+          <p>
+            Один дефис в имени файла является частью названия. Отдельный
+            <code>--</code> после npm-скрипта передаёт последующие аргументы
+            раннеру. Флаг <code>--suite</code> выбирает набор,
+            <code>--spec</code> выбирает файл. Внутри папки сценарии не должны
+            зависеть от порядка запуска.
+          </p>
+          <pre><code>npm run test:js -- --suite catalog --suite orders
+npm run test:js</code></pre>
+          <p>
+            Открой <code>js-wdio/suites.js</code>. Модуль рекурсивно читает
+            tests, оставляет имена вида <code>26-stages.spec.js</code> и
+            группирует их по имени родительской папки. Номер помогает искать
+            сценарий, а результат определяют данные и проверки. В
+            <code>wdio.conf.js</code> списки передаются в specs и suites. Файл
+            без номера подходит для упражнений.
+          </p>
+        </section>
+        <section id="map">
+          <h2>По каким файлам идти от ошибки</h2>
+          <p>
+            Допустим, на шаге «В корзине 2 шт.» счётчик показывает 1. Начни с
+            <code>tests/cart/18-cart-lines.spec.js</code>. Далее переходи по
+            импорту через Cmd + клик в редакторе. У каждого уровня есть
+            конкретный вопрос.
+          </p>
+          <dl>
+            <dt>tests/</dt>
+            <dd>
+              Что проверяем? Найди описание сценария, подготовку, действие перед
+              ошибкой и ожидаемое количество.
+            </dd>
+            <dt>shared/</dt>
+            <dd>
+              Какие шаги скрываются за одним вызовом? Например, login
+              регистрирует ввод email, ввод пароля, клик, ожидание и проверку
+              шапки.
+            </dd>
+            <dt>pages/ShopPage.js</dt>
+            <dd>
+              На что нажал браузер? Сравни product(id), addToCartButton(id) и
+              addToCart(id). Первые два находят элементы, последний выполняет
+              действие.
+            </dd>
+            <dt>core/</dt>
+            <dd>
+              Как реализовано ожидание? В extensions.js ищи конкретный матчер. В
+              Network.js — запись запросов, в CommonPO.js — работу с таблицами,
+              датами и хранилищем.
+            </dd>
+            <dt>academy/support/</dt>
+            <dd>
+              Откуда взялись товары и аккаунт? В world.mjs смотри запросы,
+              параметры товара и cleanup. Этот каталог расположен на уровень
+              выше js-wdio.
+            </dd>
+            <dt>shop/static/ и shop/</dt>
+            <dd>
+              Что делает сайт? Управление магазином живёт в app.js, редактором в
+              dispatch.js, шаблонами в templates.js. Серверные обработчики
+              находятся в api.py, dispatch.py и templates.py.
+            </dd>
+          </dl>
+          <p>
+            В примере со счётчиком проверь, различаются ли два product.id. Затем
+            посмотри в DevTools → Network, отправлены ли оба PUT /api/cart и
+            какой ответ пришёл на второй. Если второй товар закончился, смена
+            локатора счётчика не поможет.
+          </p>
+          <details>
+            <summary>Как быстро найти все места, где вызывается метод?</summary>
+            <p>
+              В VS Code поставь курсор на имя и нажми Shift + F12. Для
+              динамически добавленных команд полезнее текстовый поиск Cmd +
+              Shift + F. Например, найди <code>toHaveTextEqual</code> и ограничь
+              поиск папкой academy/js-wdio.
+            </p>
+          </details>
+        </section>
+        <section id="first">
+          <h2>Первый тест с чистого листа</h2>
+          <p>
+            В <code>academy/js-wdio/tests/</code> создай
+            <code>draft.spec.js</code>. Ниже полный пример для этого пути.
+            Проверь один риск — при пустом тексте редактор должен вернуть фокус
+            в поле и подсказать, что заполнить.
+          </p>
+          <pre
+            data-example="draft"
+          ><code>import { expect } from '@wdio/globals';
+import Flow from '../pages/Dispatch.js';
+import { openFlow } from '../shared/dispatch.js';
+
+describe('Пустой текст уведомления', () =&gt; {
+    openFlow();
+
+    it('Очистить сообщение', async () =&gt; {
+        await Flow.fields.message().clearValue();
+    });
+
+    it('Запустить обработку', async () =&gt; {
+        await Flow.run.click();
+    });
+
+    check('Показана подсказка', async () =&gt; {
+        await expect(Flow.notice).toHaveTextEqual('Введите сообщение');
+    });
+
+    check('Фокус вернулся в поле', async () =&gt; {
+        await expect(Flow.fields.message()).toBeFocused();
+    });
+});</code></pre>
+          <pre><code>npm run test:js -- --spec js-wdio/tests/draft.spec.js</code></pre>
+          <p>
+            Открой <code>tests/editor/25-boundary.spec.js</code> и сравни
+            импорты. Из tests путь начинается с <code>../</code>, из
+            tests/editor — с <code>../../</code>. В ES-модулях сохраняй
+            расширение .js. Именованный экспорт импортируется в фигурных
+            скобках. Для default-экспорта ты сам задаёшь локальное имя, здесь
+            это Flow.
+          </p>
+          <details>
+            <summary>
+              Как убедиться, что проверка действительно способна упасть?
+            </summary>
+            <p>
+              В черновике замени ожидаемую подсказку на «Готово». После падения
+              найди в отчёте фактический текст и верни верное ожидание. Если
+              тест остался зелёным, проверь путь --spec, наличие await и
+              регистрацию check.
+            </p>
+          </details>
+        </section>
+        <section id="js">
+          <h2>JavaScript на данных магазина</h2>
+          <p>
+            У объекта есть именованные свойства. Массив хранит элементы в
+            определённом порядке. Сценарий № 18 работает с массивом товаров. У
+            одного товара есть id, name, price и stock. Цена хранится в
+            копейках, хотя UI показывает рубли.
+          </p>
+          <pre><code>const products = [
+    { id: 8, price: 123400, stock: 2 },
+    { id: 9, price: 133400, stock: 0 },
+];
+const [first] = products;
+const { id, price: cents } = first;
+const available = products.filter(p =&gt; p.stock &gt; 0);
+const ids = available.map(p =&gt; p.id); // [8]
+const sum = products.reduce((total, p) =&gt; total + p.price, 0);
+const found = products.find(p =&gt; p.id === 9);
+const remaining = found?.stock ?? 10; // 0</code></pre>
+          <p>
+            Разбери результат в консоли. <code>price: cents</code> при
+            деструктуризации создаёт локальную переменную cents.
+            <code>find</code> может вернуть undefined. Оператор ?. пропускает
+            чтение отсутствующего значения, ?? подставляет запасное только для
+            null и undefined. При <code>stock || 10</code> пустой склад
+            превратился бы в десять единиц.
+          </p>
+          <p>
+            <code>const</code> защищает привязку переменной. Свойства объекта
+            могут меняться. Для нового набора сделай
+            <code>{ ...first, stock: 0 }</code>. Это поверхностная копия. Если у
+            объекта есть вложенные поля, их ссылки сохранятся. Для списка
+            используй <code>toSorted</code> или копию перед sort. Иначе можно
+            случайно изменить исходный порядок, с которым сравниваешь результат.
+          </p>
+          <details>
+            <summary>
+              Что получится у пустого массива с every, some и reduce?
+            </summary>
+            <p>
+              every вернёт true, some вернёт false. reduce с начальным нулём
+              вернёт 0. Поэтому сначала сравни состав выдачи или число карточек.
+              Сама по себе проверка every не обнаружит исчезновение всех
+              товаров.
+            </p>
+          </details>
+        </section>
+        <section id="mocha">
+          <h2>Когда Mocha создаёт шаги</h2>
+          <p>
+            В этом проекте два разных момента. Сначала Mocha вызывает функцию
+            describe и собирает список шагов. Затем вызывает функции этих шагов
+            по очереди. В <code>beforeSession</code> раннер назначает pre, auto
+            и check псевдонимами it. Имена помогают читать отчёт, порядок задаёт
+            код.
+          </p>
+          <dl>
+            <dt>pre</dt>
+            <dd>
+              Подготовить окружение. Например, создать пользователя через API
+              или открыть страницу.
+            </dd>
+            <dt>it</dt>
+            <dd>
+              Выполнить действие пользователя. Например, нажать кнопку входа.
+            </dd>
+            <dt>auto</dt>
+            <dd>
+              Сделать технический шаг. Например, запомнить ID или дождаться
+              обновления.
+            </dd>
+            <dt>check</dt>
+            <dd>
+              Проверить один результат через expect. Если два результата
+              независимы, у каждого будет своё имя.
+            </dd>
+            <dt>after</dt>
+            <dd>
+              Настоящий хук Mocha. Освобождает созданные данные после сценария,
+              в том числе при обычном падении шага.
+            </dd>
+          </dl>
+          <pre><code>const world = prepareWorld({ productCount: 2 });
+openShop();
+login(world);
+searchOwnProducts(world, { all: true });</code></pre>
+          <p>
+            Этот фрагмент на верхнем уровне describe регистрирует действия
+            синхронно. В начале world равен пустому объекту. Во время pre вызов
+            <code>Object.assign(world, await createWorld(...))</code> добавляет
+            свойства в этот же объект. Замыкание в шаге login обращается к нему
+            позже. Если заранее написать <code>const { user } = world</code>,
+            переменная user останется undefined.
+          </p>
+          <p>
+            Весь файл — один связанный сценарий. Из-за bail при первом упавшем
+            шаге остальные шаги этого сценария пропускаются. Для отладки
+            запускай целиком файл. Отдельная проверка оплаты без входа и
+            оформления не подготовит себе заказ.
+          </p>
+        </section>
+        <section id="async">
+          <h2>Promise, await и циклы</h2>
+          <p>
+            Вызов async-функции даёт Promise. await ждёт его завершения внутри
+            текущей функции. Если действие забыли дождаться, следующий шаг может
+            прочитать старое состояние. Не оставляй без await асинхронный
+            expect. Синхронные функции регистрации шагов, например login,
+            вызывай в describe без await.
+          </p>
+          <pre><code>// Последовательные действия внутри одного шага
+for (const item of world.products) {
+    await Shop.addToCart(item.id);
+}
+
+// Независимые чтения, результат в порядке исходного массива
+const prices = await Promise.all(
+    Array.from(cards, async card =&gt; Number(await card.getAttribute('data-price')))
+);</code></pre>
+          <p>
+            Обычный <code>forEach(async item =&gt; ...)</code> пропустит
+            ожидание возвращённых Promise. Ставить await перед forEach
+            бесполезно. Для действий в общей форме используй последовательность.
+            В № 18 каждое нажатие оформлено отдельным it, а цикл выполняется на
+            этапе регистрации. Пока тест регистрируется, известны индексы, но
+            ещё неизвестны ID.
+          </p>
+          <details>
+            <summary>Почему в № 26 forEach подходит?</summary>
+            <p>
+              Внешний callback синхронно вызывает check. Внутри check передана
+              async-функция. Её Promise позже дождётся Mocha. Выбор правильного
+              цикла зависит от того, кто должен ждать завершения работы.
+            </p>
+          </details>
+        </section>
+        <section id="page">
+          <h2>Page Object и локаторы</h2>
+          <p>
+            Page Object — объект, который знает разметку и действия на странице.
+            В <code>pages/ShopPage.js</code> экспортирован один экземпляр. Когда
+            читаешь <code>Shop.cartCount</code>, вызывается геттер. Когда пишешь
+            <code>Shop.cartRow(id)</code>, передаёшь методу ID нужной строки. В
+            <code>await Shop.openCart()</code> метод сам выполняет клик.
+          </p>
+          <pre><code>// Принцип построения Page Object
+get cartCount() {
+    return $('#cart-count');
+}
+cartRow(id) {
+    return $(`[data-testid="cart-row"][data-id="${id}"]`);
+}
+quantityInput(id) {
+    return this.cartRow(id).$('input');
+}</code></pre>
+          <p>
+            Один доллар выбирает первый подходящий элемент, два — коллекцию.
+            Начинай с устойчивого id или data-testid. Для конкретного товара
+            добавь его data-id. Если несколько строк содержат одинаковые кнопки,
+            сначала найди строку и лишь потом кнопку в ней. Иначе удаление
+            первой позиции может проходить, а удаление второй — затрагивать
+            соседку.
+          </p>
+          <p>
+            В DevTools открой Elements, нажми Cmd + F и вставь CSS-селектор.
+            Убедись, что он находит ровно нужный узел. В консоли браузера можно
+            проверить
+            <code
+              >document.querySelectorAll('[data-testid="cart-row"]').length</code
+            >. Консоль сайта и среда теста различаются. Импорты из @wdio/globals
+            доступны только раннеру.
+          </p>
+          <details>
+            <summary>Когда искать по тексту?</summary>
+            <p>
+              Если формулировка сама важна, проверь текст. Для выбора товара и
+              отмены заказа стабильнее ID. В № 40 второй заказ находим по
+              уникальному адресу в пределах конкретной истории и дальше
+              сопоставляем номера. В № 45 у двух строк один канал Email, поэтому
+              нужна колонка с уникальным номером.
+            </p>
+          </details>
+        </section>
+        <section id="world">
+          <h2>Жизненный цикл тестовых данных</h2>
+          <p>
+            Прочитай <code>shared/prepareWorld.js</code> рядом с
+            <code>support/world.mjs</code>. Первый описывает шаги Mocha. Второй
+            выполняет запросы и очистку. Это разделение позволяет использовать
+            один модуль создания данных в JS и TS.
+          </p>
+          <pre><code>const world = prepareWorld({
+    productCount: 2,
+    productOptions: [
+        { price: 9999, stock: 1 },
+        { price: 12000, category: 'audio', stock: 0 },
+    ],
+});</code></pre>
+          <ol>
+            <li>
+              Генерируются email с UUID и уникальный префикс названий. Благодаря
+              этому выдачу можно отделить от чужих товаров.
+            </li>
+            <li>
+              Аккаунт создаётся через API. В № 21 передаётся
+              <code>register: false</code>, потому что там проверяется
+              регистрация через саму форму.
+            </li>
+            <li>
+              Для создания товаров фикстура получает административную сессию
+              локального магазина. В браузере login входит под созданным
+              покупателем. У этих двух сессий разные задачи.
+            </li>
+            <li>
+              После pre доступны <code>world.user</code>,
+              <code>world.products</code>, <code>world.searchPrefix</code> и
+              функция cleanup. <code>world.product</code> — первый товар, при
+              productCount: 0 его использовать нельзя.
+            </li>
+            <li>
+              После теста after запускает cleanup. Удаляются данные своего
+              пользователя, его корзина, избранное, сессии и созданные товары.
+              Если подготовка оборвалась, createWorld пытается убрать созданное
+              в catch.
+            </li>
+          </ol>
+          <p>
+            Для редактора достаточно <code>openFlow()</code>. Он открывает
+            страницу без аккаунта. У № 50 отдельный набор шаблонов в Redis. Его
+            ID фиксируется сразу после POST, чтобы даже при падении до конца
+            сценария сработал DELETE в after.
+          </p>
+          <details>
+            <summary>Почему магазин открывается, но pre падает?</summary>
+            <p>
+              UI может работать при недоступном для Node подключении к БД.
+              Посмотри, на какой операции возникла ошибка. Браузер и запросы
+              используют BASE_URL, очистка обращается к PostgreSQL и Redis.
+              Запускай практику на одном локальном стенде. Проверяй порты в
+              compose.yaml, не печатай переменные с секретами в лог.
+            </p>
+          </details>
+        </section>
+        <section id="shop">
+          <h2>Покупка от входа до оплаты</h2>
+          <p>
+            Открой <code>tests/orders/09-async-payment.spec.js</code>. Сначала
+            прочитай только последовательность функций и названия проверок.
+            Затем зайди в каждую функцию. Этот порядок помогает увидеть, на
+            каком экране ты находишься в любой момент.
+          </p>
+          <pre><code>const world = prepareWorld();
+openShop();
+login(world);
+searchOwnProducts(world);
+addProductToCart(world);
+placeOrder(DATA.address);</code></pre>
+          <dl>
+            <dt>openShop</dt>
+            <dd>
+              Открывает корень сайта и ждёт готовности. Видимый заголовок сам по
+              себе ещё не доказывает загрузку каталога.
+            </dd>
+            <dt>login</dt>
+            <dd>
+              Читает данные пользователя внутри шагов, ждёт сообщение об
+              успешном входе и сверяет email в шапке.
+            </dd>
+            <dt>searchOwnProducts</dt>
+            <dd>
+              По умолчанию использует название первого товара. Параметр
+              <code>{ all: true }</code> переключает поиск на общий префикс.
+              Прежде чем продолжить, помощник сверяет ID.
+            </dd>
+            <dt>addProductToCart</dt>
+            <dd>
+              Добавляет первый товар и сам открывает корзину. Если нужно
+              добавить несколько разных товаров, посмотри № 18. Там переход в
+              корзину отложен.
+            </dd>
+            <dt>placeOrder</dt>
+            <dd>
+              Вводит адрес в открытой корзине, оформляет заказ и проверяет
+              статус new. В № 40 после второй покупки дополнительно проверяются
+              обе карточки по ID.
+            </dd>
+          </dl>
+          <p>
+            После нажатия «Оплатить» приложение подтверждает приём запроса.
+            Обработка завершается позже. Worker обрабатывает событие через
+            Kafka, а тест обновляет список через waitForOrderStatus. Успех
+            фиксируют статус paid и отсутствие кнопок повторной оплаты и отмены.
+          </p>
+          <details>
+            <summary>Что проверяет № 06 с ценой 123401?</summary>
+            <p>
+              Три единицы стоят 370203 копейки. При скидке 10% магазин округляет
+              вниз после умножения всей суммы. Получается 333182. Если округлять
+              каждую единицу отдельно, получится 333180. Проверка только одной
+              единицы пропустила бы разницу.
+            </p>
+          </details>
+        </section>
+        <section id="expect">
+          <h2>Как выбрать проверку</h2>
+          <p>
+            Матчер — метод после expect, который определяет правило сравнения.
+            Посмотри, где хранится ожидаемое значение. В поле ввода это value, в
+            надписи — текст, у чекбокса — состояние selected. Для итоговой суммы
+            бери точное число копеек из data-cents, если проверяешь расчёт. Для
+            проверки отображения цены понадобится видимый текст.
+          </p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Задача</th>
+                  <th>Что вызвать у expect(…)</th>
+                  <th>Пример</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Узел существует в DOM</td>
+                  <td>toHaveElemExist()</td>
+                  <td>28</td>
+                </tr>
+                <tr>
+                  <td>Элемент виден или доступен для клика</td>
+                  <td>toHaveElemVisible(), toHaveElemClickable()</td>
+                  <td>10, 39</td>
+                </tr>
+                <tr>
+                  <td>Флажок установлен</td>
+                  <td>toHaveElemSelected()</td>
+                  <td>14, 22</td>
+                </tr>
+                <tr>
+                  <td>Точное сообщение или его часть</td>
+                  <td>toHaveTextEqual(), toHaveTextIncludes()</td>
+                  <td>25, 39</td>
+                </tr>
+                <tr>
+                  <td>Значение поля, включая пустую строку</td>
+                  <td>toHaveValueEqual(), toHaveValueEmpty()</td>
+                  <td>25, 26</td>
+                </tr>
+                <tr>
+                  <td>Атрибут или текущее свойство DOM</td>
+                  <td>toHaveAttributeEqual(), toHavePropertyEqual()</td>
+                  <td>28, 43</td>
+                </tr>
+                <tr>
+                  <td>Точный состав и порядок</td>
+                  <td>toHaveTextArrayEqual(), toHaveAttributeArrayEqual()</td>
+                  <td>04, 31</td>
+                </tr>
+                <tr>
+                  <td>Число, строка, массив или объект JS</td>
+                  <td>toBe(), toEqual(), toMatchObject()</td>
+                  <td>18, 37, 50</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code>await expect(Flow.notice).toHaveTextEqual('Готово');
+await expect(Flow.fields.message()).toHaveValueIncludes('{status}');
+await expect(Flow.getTaskCard('Email').details()).not.toHaveElemVisible();</code></pre>
+          <p>
+            <code>toBe</code> подходит для простых значений и проверки
+            идентичности. Два разных объекта с одинаковыми полями сравнивай
+            через toEqual. Для части полей используй toMatchObject. У
+            <code>not.toHaveElemVisible()</code> есть ловушка. Удалённый узел
+            тоже невидим. В № 28 сначала докажи существование блока и отдельно
+            проверь, что он свёрнут.
+          </p>
+          <details>
+            <summary>В каком месте проект расширяет WebdriverIO?</summary>
+            <p>
+              В before вызывается installExtensions из core/extensions.js.
+              browser.addCommand добавляет методы к элементам, например
+              divText$. expect.extend подключает собственные проверки. Обычная
+              function в команде получает текущий элемент через this. Стрелка
+              взяла бы this из внешней области. Пользовательский матчер
+              возвращает pass и функцию message. При ожидании учитывается
+              this.isNot, а сам expect применяет отрицание к результату.
+            </p>
+          </details>
+        </section>
+        <section id="wait">
+          <h2>Ожидания и перерисовка</h2>
+          <p>
+            Выбирай наблюдаемое условие. После поиска дождись нужного состава
+            товаров. После оплаты дождись paid. После отправки редактора дождись
+            снятия aria-busy и отдельно проверь результат. Молчание сети само по
+            себе не подтверждает успех.
+          </p>
+          <pre><code>// Одна фотография состояния. Повторного чтения DOM здесь нет.
+const text = await Flow.notice.getText();
+await expect(text).toBe('Готово');
+
+// Матчер повторяет чтение состояния элемента.
+await expect(Flow.notice).toHaveTextEqual('Готово');</code></pre>
+          <p>
+            У текущих расширений интервал опроса 100 мс и таймаут 5 секунд.
+            Параметр <code>{ wait: false }</code> отключает повторное чтение в
+            матчере. В конфигурации общий waitforTimeout равен 10 секундам, а у
+            шага Mocha лимит 60 секунд. Для статуса оплаты задано отдельное
+            ожидание до 20 секунд. Сначала определи, какая именно из этих границ
+            сработала.
+          </p>
+          <p>
+            В № 38 выдача сужается с двух товаров до одного. Если
+            последовательно получить элементы и прочитать атрибуты по старым
+            индексам, второй элемент может исчезнуть между командами.
+            <code>core/collection.js</code> читает атрибуты карточек одним
+            browser.execute. На следующей попытке матчеру достаётся свежий
+            список.
+          </p>
+          <details>
+            <summary>Почему нельзя ждать завершения отправки в № 25?</summary>
+            <p>
+              При пустой строке форма останавливается до запроса. В этой ветке
+              ожидаем сообщение, фокус и отсутствие запросов. После исправления
+              нужно подтвердить реальный запрос. Так проверяется и
+              работоспособность перехвата.
+            </p>
+          </details>
+        </section>
+        <section id="objects">
+          <h2>Объекты, массивы и генерация шагов</h2>
+          <pre><code>const cards = { hook: 'Webhook', template: 'Template', channel: 'Push' };
+Object.keys(cards);   // ['hook', 'template', 'channel']
+Object.values(cards); // ['Webhook', 'Template', 'Push']
+Object.entries(cards);// [['hook','Webhook'], …]
+const key = 'channel';
+cards[key];           // 'Push'</code></pre>
+          <p>
+            В № 26 нужны только названия этапов, поэтому подходит values. В № 27
+            нужны имя карточки и её ожидаемый текст, поэтому используется
+            entries с деструктуризацией пары. В № 28 keys возвращает имя, по
+            которому из объекта берётся ожидаемая видимость. В № 45 fromEntries
+            собирает объект обратно из заголовков и значений.
+          </p>
+          <pre><code>const outputs = { Webhook: 'paid', Template: 'Заказ: Оплачен' };
+Object.entries(outputs).forEach(([name, expected]) =&gt; {
+    const stage = Flow.getTaskCard(name);
+    it('Открыть ' + name, async () =&gt; {
+        await stage.output().click();
+    });
+    check('Содержимое ' + name, async () =&gt; {
+        await expect(stage.details()).toHaveTextEqual(expected);
+    });
+});</code></pre>
+          <p>
+            В результате зарегистрированы четыре шага. Каждая пара замыкает свой
+            name и expected. При добавлении нового этапа число проверок
+            увеличится само. Если цикл обходит фактические карточки страницы,
+            пропавший этап может остаться без проверки. Задавай ожидаемый состав
+            независимо от ответа.
+          </p>
+          <details>
+            <summary>Как устроена матрица № 44?</summary>
+            <p>
+              Внешний flatMap проходит два канала, внутренний map проходит два
+              события. Получаются четыре плана. В каждом проверяются результат и
+              приоритет. Запросы сверяются в порядке отправки, строки журнала —
+              в обратном порядке. Метод toReversed сохраняет исходный массив.
+            </p>
+          </details>
+        </section>
+        <section id="fields">
+          <h2>Как fillFields читает конфигурацию</h2>
+          <p>
+            Открой <code>shared/dispatch.js</code> и
+            <code>shared/fillFields.js</code>. Функция configure переводит
+            понятные сценарию данные в описания полей. fillFields регистрирует
+            отдельные it. В объект кладут функцию поиска, поскольку на этапе
+            describe страница ещё не открыта.
+          </p>
+          <pre><code>const fields = Flow.fields;
+fillFields([
+    { name: 'Push', radio: fields.push },
+    { name: 'Событие', select: fields.event, value: 'ready' },
+    { name: 'Текст', input: fields.message, value: 'Заказ: {status}' },
+    { name: 'Срочно', checkbox: fields.urgent, value: false },
+]);</code></pre>
+          <p>
+            <code>fields.message</code> — ссылка на функцию.
+            <code>fields.message()</code> — её вызов. Во время выполнения шага
+            помощник находит поле и вызывает setValue. Для пустого значения он
+            вызывает clearValue. Для чекбокса читает isSelected и нажимает
+            только при отличии. Условие
+            <code>urgent !== undefined</code> сохраняет команду «выключить»,
+            которую потеряло бы <code>if (urgent)</code>.
+          </p>
+          <p>
+            Нативный select поддерживает selectByAttribute. В № 50 у комбобокса
+            нужно ввести часть метки, дождаться кликабельности варианта и нажать
+            его. В № 48 JSON сериализуется, поле очищается и текст вводится
+            порциями. Ветка change выбирает другое событие. Сейчас вариантов
+            всего два. При добавлении третьего задавай явное значение для
+            сценариев с фиксированным ожиданием.
+          </p>
+          <details>
+            <summary>
+              Как проверить, что помощник правильно управляет флажком?
+            </summary>
+            <p>
+              Вызови configure с urgent: true два раза. Флажок должен оставаться
+              включённым. Затем передай false и проверь выключение. Безусловный
+              click сломает второй шаг.
+            </p>
+          </details>
+        </section>
+        <section id="walk">
+          <h2>№ 26 по шагам</h2>
+          <p>
+            Файл <code>tests/history/26-stages.spec.js</code> объединяет
+            конфигурацию, Page Object, циклы, время и проверку внутри
+            конкретного блока. Выбери участок сценария и сопоставь его с кодом.
+            Это схема выполнения. Настоящий Chrome запускает команда из главы 2.
+          </p>
+          <div class="picker">
+            <label for="phase">Шаги Mocha</label>
+            <select id="phase">
+              <option>01–06 · Открытие и начальное состояние</option>
+              <option>07–14 · Заполнение и проверка формы</option>
+              <option>15–18 · Запуск и измерение времени</option>
+              <option>19 · Количество карточек</option>
+              <option>20–22 · Статусы</option>
+              <option>23–25 · Время этапов</option>
+
+              <option>26–27 · Раскрытие и проверка Output</option>
+            </select>
+            <pre><code id="fragment"></code></pre>
+            <p id="explain" aria-live="polite"></p>
+          </div>
+          <pre><code>getTaskCard(name) {
+    const card = () =&gt; this.findDataTitle(name);
+    return {
+        card,
+        status: () =&gt; card().$('span'),
+        output: () =&gt; card().$('button'),
+        details: () =&gt; card().$('.output'),
+    };
+}</code></pre>
+          <p>
+            Это сокращённая версия метода из Dispatch. Фабрика возвращает
+            несколько функций для одного name. Стрелки замыкают name и this.
+            Можно подготовить объект до открытия страницы. Фактический поиск
+            начнётся при вызове status или output. В № 31 после нового запуска
+            узлы заменены, поэтому нужен свежий поиск.
+          </p>
+          <pre><code>const channel = Flow.getTaskCard(cards.channel);
+it('Раскрыть Output', async () =&gt; {
+    await channel.output().click();
+});
+check('Код и приоритет в нужной карточке', async () =&gt; {
+    const node = await channel.card();
+    await expect(node.divText$('status_code:200 · high', '*'))
+        .toHaveElemVisible();
+});</code></pre>
+          <p>
+            Звёздочка означает поиск подстроки. Относительный XPath
+            <code>.//</code> ограничивает поиск потомками node. В № 30
+            встречаются оба типа кавычек, поэтому literal собирает корректное
+            выражение через concat. Если убрать привязку к карточке, можно
+            случайно проверить текст соседнего этапа.
+          </p>
+        </section>
+        <section id="time">
+          <h2>Даты, форматы и допуск</h2>
+          <p>
+            В № 26 время сервера приходит в формате ISO 8601. Строка с Z
+            обозначает UTC. В тесте moment-timezone разбирает дату в строгом
+            режиме. Формат вывода и единица сравнения решают разные задачи.
+            <code>HH:mm:ss.SSS</code> описывает запись времени,
+            <code>milliseconds</code> задаёт единицу разницы.
+          </p>
+          <pre><code>const date = await Flow.getTaskCard(name).dateTime().getText();
+const utc = moment.tz(date, moment.ISO_8601, true, 'UTC');
+const diff = Flow.getTimeDiff({
+    date: utc.toISOString(),
+    now: end,
+    measurement: 'milliseconds',
+});
+await expect(diff &gt;= -2000 &amp;&amp; diff &lt;= end - start + 2000).toBe(true);</code></pre>
+          <p>
+            Запоминаем start непосредственно перед запуском и end сразу после
+            его завершения. Каждая отметка должна попасть в интервал от start −
+            2 с до end + 2 с. Если запуск длился 8 секунд, событие через секунду
+            после начала корректно, хотя от конца его отделяют 7 секунд. Простая
+            проверка расстояния до текущего времени ошиблась бы.
+          </p>
+          <details>
+            <summary>Что означает 2 без measurement?</summary>
+            <p>
+              В нашем CommonPO по умолчанию единица — минута. Двойка тогда
+              означает две минуты. При переносе рабочего кода проверь единицы,
+              часовой пояс, локаль и округление. Здесь дробная часть
+              сохраняется.
+            </p>
+          </details>
+        </section>
+        <section id="network">
+          <h2>Где проходит HTTP-запрос</h2>
+          <p>
+            В № 37 запрос делает страница после клика. В № 41 запрос выполняется
+            из Node через <code>shared/preview.js</code>. В № 42 работают оба
+            способа. У них разные контексты и средства наблюдения.
+          </p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Источник</th>
+                  <th>Где смотреть</th>
+                  <th>Что доказывает</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Браузер</td>
+                  <td>DevTools → Network, core/Network.js</td>
+                  <td>
+                    Какую нагрузку отправила форма и какой HTTP-статус получила
+                  </td>
+                </tr>
+                <tr>
+                  <td>Node.js</td>
+                  <td>await postPreview(body)</td>
+                  <td>
+                    Как сервер обработает переданные данные независимо от
+                    ограничений формы
+                  </td>
+                </tr>
+                <tr>
+                  <td>Карточка Output</td>
+                  <td>Flow.getTaskCard(name).details()</td>
+                  <td>Что в итоге отображено пользователю</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code>const response = await postPreview({
+    channel: 'Push', event: 'paid',
+    message: 'Заказ: {status}', urgent: 'false',
+});
+const body = await response.json();
+await expect([response.status, body.detail[0].loc])
+    .toEqual([422, ['body', 'urgent']]);</code></pre>
+          <p>
+            В примере 'false' — строка. Сервер ждёт boolean. HTTP 422 сам по
+            себе не приводит к исключению fetch. Если сравнить только статус,
+            можно пропустить отказ по другому полю. В № 41 поэтому проверяется и
+            путь ошибки. В № 42 сравниваем содержимое карточек между двумя
+            вызовами. Для времени нужна другая проверка, поскольку запросы
+            сделаны в разные моменты.
+          </p>
+          <details>
+            <summary>Почему № 27 нужен при наличии № 42?</summary>
+            <p>
+              Если API дважды вернул один и тот же неверный результат, сравнение
+              ответов его не заметит. № 27 содержит ожидаемые строки, заданные
+              независимо от API.
+            </p>
+          </details>
+        </section>
+        <section id="retries">
+          <h2>Как проверить ошибку и повтор</h2>
+          <p>
+            В № 39 на первую отправку Email подставляется 503. Вторая попытка с
+            тем же телом проходит до сервера. Затем принудительно ломается Push.
+            Задача — не оставить на экране старый успешный результат после сбоя
+            и сохранить в журнале только настоящий успех.
+          </p>
+          <pre><code>const net = new Network(Flow.path);
+auto('Начать запись', async () =&gt; {
+    await net.captureRequests();
+});
+auto('Вернуть 503 на следующую попытку', async () =&gt; {
+    await net.mockError();
+});
+dispatch({ message: 'Повтор' });
+check('Ошибка видна', async () =&gt; {
+    await expect(Flow.notice).toHaveTextIncludes('Ошибка запуска');
+});</code></pre>
+          <p>
+            captureRequests заменяет window.fetch в текущей вкладке. Он
+            отслеживает один путь и JSON формы. Встроенный в страницу счётчик
+            pending уменьшается в finally. waitForNetworkIdle ждёт хотя бы один
+            начатый запрос и ноль незавершённых. Перезагрузка удалит перехват.
+            Другие вкладки, запросы из Node и XMLHttpRequest находятся вне его
+            области.
+          </p>
+          <p>
+            В № 37 captureConsole отмечает console.error, ошибки страницы и
+            необработанные отклонения Promise. Массив ошибок нужно читать после
+            действия. Если требуется объяснить падение, открой консоль видимого
+            браузера. В отчёт не помещай пароли, заголовки авторизации и
+            содержимое сессий.
+          </p>
+          <details>
+            <summary>Как проверить отсутствие запроса?</summary>
+            <p>
+              Включи запись до действия. Дождись видимого отказа формы и
+              проверь, что список пуст. Исправь поле, выполни действие и
+              убедись, что перехватчик увидел один POST. Это положительный
+              контроль для проверки отсутствия запроса.
+            </p>
+          </details>
+        </section>
+        <section id="contexts">
+          <h2>Сессии, вкладки и iframe</h2>
+          <p>
+            В № 07 две вкладки открыты в одной сессии Chrome на одном origin.
+            Данные localStorage доступны на обеих. Корзина хранится на сервере.
+            Уже открытая вкладка не обязана сама отрисовать изменения. Вернись к
+            исходному handle и обнови представление до сравнения.
+          </p>
+          <pre><code>const original = await Shop.currentTab();
+await Shop.openNewTab();
+try {
+    await Shop.openCart();
+    await expect(Shop.cartSection).toHaveElemVisible();
+} finally {
+    await Shop.closeTab();
+    await Shop.switchToTab(original);
+}</code></pre>
+          <p>
+            У iframe другой документ внутри того же окна. В № 11 нужно открыть
+            предпросмотр, вызвать enterPreview, проверить адрес и сумму в
+            дочернем документе и выйти через leavePreview. Если элемент явно
+            есть в DevTools, а тест его не видит, проверь текущую вкладку и
+            frame.
+          </p>
+          <p>
+            В № 34 редактор сохраняет объект как строку JSON. Обновление читает
+            сохранённое значение, а несохранённое изменение исчезает. При сбросе
+            проверяем отдельный ключ-маркер. Это обнаруживает случайный
+            localStorage.clear(). В № 36 проверяются два разных сбоя —
+            повреждённый JSON и корректный JSON с неподходящей структурой.
+          </p>
+          <p>
+            В № 35 истёкшая сессия имитируется недействительным значением в
+            локальном хранилище. Отдельно в № 33 покупатели меняются в одном
+            браузере. Проверяем, что второй не видит корзину и избранное
+            первого, а при обратном входе исходный товар на месте.
+          </p>
+        </section>
+        <section id="tables">
+          <h2>Таблицы и файлы Excel</h2>
+          <p>
+            В № 32 ожидается порядок от нового запуска к старому. В № 45 мы
+            связываем поля внутри одной строки. Если искать в таблице по
+            отдельности слова Push и «Высокий», можно увидеть их в разных
+            строках и ошибочно принять результат.
+          </p>
+          <pre><code>const headers = ['№', 'Канал', 'Приоритет'];
+const cells = ['2', 'Push', 'Высокий'];
+const row = Object.fromEntries(
+    headers.map((key, index) =&gt; [key, cells[index]])
+);
+row['№'];        // '2'
+row.Приоритет; // 'Высокий'</code></pre>
+          <p>
+            Перед fromEntries проверь длину строки и уникальность заголовков.
+            Повторный ключ перезаписывает значение. Метод getRecords в Dispatch
+            делает обе проверки. Для целой колонки используй
+            getColumnCellsTextByName. Для одной ячейки —
+            findCellByAnotherCellInSameRow с уникальным номером.
+          </p>
+          <h3>№ 49. Полный круг XLSX</h3>
+          <ol>
+            <li>
+              В <code>shared/workbook.js</code> ExcelJS создаёт книгу с
+              колонками «Сообщение» и «Метка». Файл с неверным содержимым
+              получает такое же расширение.
+            </li>
+            <li>
+              Library.uploadFile передаёт локальный путь полю input type=file.
+              Сервер читает содержимое через openpyxl. После неудачного импорта
+              список валидных шаблонов должен остаться прежним.
+            </li>
+            <li>
+              Chrome загружает результат в отдельный каталог прогона. Помощник
+              ждёт появления непустого templates.xlsx и читает книгу с диска.
+              Колонки экспорта переставлены, поэтому значения сравниваются по
+              именам.
+            </li>
+            <li>
+              after удаляет три известных файла текущего запуска. Если проверка
+              падает при скачивании, сначала сравни имя файла, путь, статус
+              запроса и выбранный браузер.
+            </li>
+          </ol>
+          <details>
+            <summary>
+              Почему недостаточно проверить сообщение «Файл подготовлен»?
+            </summary>
+            <p>
+              Сообщение ничего не доказывает о строках внутри файла. Чтобы
+              поймать перепутанные колонки, данные в разных полях должны
+              различаться, а проверять нужно все строки и значения.
+            </p>
+          </details>
+        </section>
+        <section id="templates">
+          <h2>Шаблоны и Shadow DOM</h2>
+          <p>
+            В № 50 сначала создаём временный набор через POST. Затем читаем GET,
+            обновляем через PUT и открываем редактор по полученному id. Две
+            записи позволяют проверить, что поиск действительно исключил лишнюю
+            строку. Идентификатор не зашит в тест. Набор живёт в Redis до
+            удаления или истечения 30 минут.
+          </p>
+          <pre><code>fillFields([
+    { name: 'Метка', dropdown: Library.lookupField,
+      inputValue: 'Заказ', option: Library.option, value: label },
+    { name: 'Статус', dragFrom: () =&gt; Library.chip,
+      input: Flow.fields.message },
+]);</code></pre>
+          <p>
+            Часть метки вводится в поиск, а точное имя варианта выбирается
+            отдельно. Переменная находится в открытом Shadow DOM элемента
+            status-chip. В pages/Library.js локатор сначала находит хост, затем
+            через shadow$ — кнопку. Встроенный dragAndDrop перетаскивает её в
+            текст. Сразу после действия проверь исходный шаблон, а после запуска
+            — уже подставленное значение статуса.
+          </p>
+          <p>
+            Буфер обмена в тесте изолирован. Проверяется текст, переданный в
+            writeText. Системные разрешения операционной системы этим сценарием
+            не проверяются. После удаления набора открой прежнюю ссылку и
+            проверь сообщение об отсутствии данных. Хук after подстрахует
+            очистку, если сценарий оборвался раньше.
+          </p>
+        </section>
+        <section id="visual">
+          <h2>Клавиатура, размеры и снимки</h2>
+          <p>
+            В № 43 начни с фокуса на сообщении. Пройди Tab до приоритета, нажми
+            Space, перейди на запуск и нажми Enter. Отдельно проверь фокус,
+            выбранное состояние и открытие Output. Нажатие на элемент мышью
+            вместо Tab скрыло бы ошибку порядка обхода.
+          </p>
+          <p>
+            В № 25 getComputedLabel и getComputedRole проверяют доступное имя и
+            роль. Атрибут aria-describedby указывает на подсказку. В № 38 окно
+            сужается до 600 пикселей и проверяется переход по ссылке на фильтры.
+            № 47 сравнивает фактическое расположение двух блоков, отсутствие
+            горизонтальной прокрутки и перенос длинного слова. Размер окна
+            включает рамки, поэтому проверяй геометрию самого документа.
+          </p>
+          <p>
+            № 48 ждёт шрифты, убирает фокус и уводит указатель с формы. Затем
+            сравнивает пиксели PNG до изменений, после ввода и после сброса.
+            Открой <code>academy/artifacts/visual/</code>. Файлы edited-diff.png
+            и reset-diff.png выделяют различия. Первая разница должна быть
+            ненулевой, вторая — нулевой.
+          </p>
+          <details>
+            <summary>Что пропустит сравнение снимков?</summary>
+            <p>
+              Если форма изначально нарисована неправильно, возврат к такому же
+              виду пройдёт. Для поиска расхождений между версиями нужен
+              утверждённый эталон с одинаковыми шрифтами, размером и окружением.
+              Снимок не заменяет проверку данных и доступности.
+            </p>
+          </details>
+        </section>
+        <section id="debug">
+          <h2>Как разобрать падение</h2>
+          <p>
+            Начни с первого красного шага. Запиши имя файла, название действия,
+            ожидаемый результат и фактическое значение. Запусти только этот файл
+            с HEADED=1. При необходимости добавь SLOW_MO=150 перед npm.
+            Замедление удобно для наблюдения. Итоговый прогон выполни без него.
+          </p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Симптом</th>
+                  <th>Что проверить первым</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Нет package.json</td>
+                  <td>
+                    Выполни pwd. Для npm текущая папка должна быть
+                    qa-platform/academy.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Spec file not found</td>
+                  <td>
+                    Скопируй полный путь из главы 2. Между tests и именем есть
+                    раздел. В команде укажи настоящий файл.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Cannot find module</td>
+                  <td>
+                    Сравни глубину импорта с соседним сценарием. Для внешней
+                    библиотеки проверь установку через npm ci.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Сессия Chrome не создана</td>
+                  <td>
+                    Проверь, стартовал ли первый pre. Если нет, проверь браузер,
+                    драйвер и кеш academy/artifacts/webdriver.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Cannot read properties of undefined</td>
+                  <td>
+                    Не читаешь ли world до pre? Есть ли товар при productCount:
+                    0? Проверь, что helper возвращает объект.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Ожидался полный URL картинки, получен /static/…</td>
+                  <td>
+                    Сравни HTML-атрибут src и DOM-свойство src. № 15 проверяет
+                    относительный атрибут.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Index out of bounds при фильтрации</td>
+                  <td>
+                    Список мог измениться между командами. Сравни чтение через
+                    core/collection.js с обходом сохранённых узлов.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Таймаут paid</td>
+                  <td>
+                    Проверь статус запроса оплаты, обновление списка и состояние
+                    worker и Kafka. Запрос мог быть принят, но событие ещё не
+                    обработано.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Всё зелёное до after</td>
+                  <td>
+                    Проверь очистку PostgreSQL, Redis и файлов. Зелёный check
+                    последнего экрана не отменяет ошибки очистки.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code># Из qa-platform
+sh scripts/dc.sh ps
+sh scripts/dc.sh logs --tail 60 web worker
+
+# Из academy
+npm run allure:generate
+npm run allure:open</code></pre>
+          <p>
+            Результаты WDIO записываются в
+            <code>artifacts/allure-results/js</code>. Проверяй время запуска и
+            набор файлов. Каталог может содержать результаты прошлых прогонов.
+            Для вывода о конкретном прогоне смотри также итог CLI и код
+            завершения. Команда npm run report относится к отчёту Playwright.
+          </p>
+        </section>
+        <section id="practice">
+          <h2>Самостоятельная работа и ревью</h2>
+          <p>
+            Напиши тест сохранения товара после обновления страницы. Условия —
+            новый покупатель, один товар, одно добавление. После обновления
+            открой корзину, проверь ID строки и количество. Затем удали товар и
+            убедись, что корзина пуста. Сначала составь план самостоятельно.
+            Ниже полное решение для корневого <code>tests/draft.spec.js</code>.
+          </p>
+          <details>
+            <summary>Открыть решение</summary>
+            <pre
+              data-example="cart"
+            ><code>import { expect } from '@wdio/globals';
+import Shop from '../pages/ShopPage.js';
+import prepareWorld from '../shared/prepareWorld.js';
+import openShop from '../shared/openShop.js';
+import login from '../shared/login.js';
+import searchOwnProducts from '../shared/searchOwnProducts.js';
+import addProductToCart from '../shared/addProductToCart.js';
+
+describe('Корзина после обновления страницы', () =&gt; {
+    const world = prepareWorld();
+    openShop();
+    login(world);
+    searchOwnProducts(world);
+    addProductToCart(world);
+
+    it('Обновить страницу', async () =&gt; {
+        await Shop.refresh();
+    });
+    it('Вернуться в корзину', async () =&gt; {
+        await Shop.openCart();
+    });
+    check('Сохранился только выбранный товар', async () =&gt; {
+        await expect(Shop.cartRows).toHaveAttributeArrayEqual(
+            'data-id', [String(world.product.id)],
+        );
+    });
+    check('Осталась одна единица', async () =&gt; {
+        await expect(Shop.quantityInput(world.product.id))
+            .toHaveValueNumberEqual(1);
+    });
+    it('Удалить товар', async () =&gt; {
+        await Shop.removeFromCart(world.product.id);
+    });
+    check('Появилось сообщение о пустой корзине', async () =&gt; {
+        await expect(Shop.emptyCart).toHaveElemVisible();
+    });
+});</code></pre>
+          </details>
+          <h3>Контроль перед изменением набора</h3>
+          <ul>
+            <li>
+              Можешь назвать дефект, который ловит каждый check? Проверь, что он
+              падает на заведомо неверном значении в черновике.
+            </li>
+            <li>
+              Есть ли у каждого действия явное предусловие? Перед сбросом задай
+              непустое значение. Перед проверкой удаления докажи наличие записи.
+            </li>
+            <li>
+              Нужен ли общий метод? Если селектор уже есть в pages, используй
+              его. Общую последовательность шагов помести в shared. Ожидания
+              бизнес-результата оставь понятными читателю.
+            </li>
+            <li>
+              Проверь отрицательную ветку, восстановление, отсутствие лишних
+              данных и очистку после сбоя.
+            </li>
+            <li>
+              Сначала запусти файл, затем папку, потом полный набор. Проверь
+              номер и ссылку через npm run check:js.
+            </li>
+          </ul>
+          <p>
+            В проекте зафиксированы 50 пронумерованных сценариев. Черновики
+            можно хранить без номера. Если сознательно меняешь состав регресса,
+            синхронизируй файлы, <code>shop/static/wdio-cases.js</code>,
+            <code>academy/docs/WDIO-PRACTICE.md</code>, проверку количества в
+            support/check-regression.mjs и ожидания в № 46. При переносе поменяй
+            пути, сохрани ID и обнови casegroup.
+          </p>
+          <aside>
+            Итоговое упражнение. Объедини № 26 и № 39 в черновике. Первый запрос
+            должен получить 503. Затем повтори отправку без редактирования,
+            сравни тела запросов и проверь три статуса, одну строку истории и
+            Output только выбранного канала. Объясни, какие значения известны до
+            pre и какие появятся только после ответа.
+          </aside>
+          <a href="#start">К началу</a> ·
+          <a href="academy.html">Вернуться к заданиям</a>
+        </section>
+      </article>
+    </main>
+  </body>
+</html>

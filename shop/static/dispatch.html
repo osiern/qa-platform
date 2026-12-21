@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Уведомления заказов · QA Market</title>
+  <link rel="stylesheet" href="dispatch.css" />
+  <header>
+    <a href="/">QA Market</a><a href="academy.html">К заданиям ↗</a>
+  </header>
+  <main>
+    <section>
+      <p class="tag">ПРАКТИКА / УВЕДОМЛЕНИЯ</p>
+      <h1>Уведомления заказов</h1>
+      <p>
+        Проверь, как магазин собирает сообщение. Отправка получателю отключена.
+      </p>
+      <form id="editor" novalidate>
+        <fieldset>
+          <legend>Канал</legend>
+          <label
+            ><input name="channel" type="radio" value="Email" checked />
+            Email</label
+          >
+          <label><input name="channel" type="radio" value="Push" /> Push</label>
+        </fieldset>
+        <label for="event">Событие</label>
+        <select id="event" name="event">
+          <option value="paid">Оплачен</option>
+          <option value="ready">Готов к выдаче</option>
+        </select>
+        <label for="message">Текст уведомления</label>
+        <textarea name="message" id="message" rows="3" aria-describedby="hint">
+Заказ: {status}</textarea
+        >
+        <div id="hint">
+          До 80 символов после обрезки пробелов. Вставь {status} для подстановки
+          события.
+        </div>
+        <label><input type="checkbox" name="urgent" /> Высокий приоритет</label>
+        <div class="actions">
+          <button id="run">Запустить</button>
+          <button type="button" id="save">Сохранить</button>
+          <button type="reset">Сбросить</button>
+        </div>
+      </form>
+      <p role="status" id="notice"></p>
+    </section>
+    <section>
+      <h2>Последний запуск</h2>
+      <p id="empty">Заполни форму и запусти проверку.</p>
+      <div id="cards" aria-live="polite"></div>
+      <h2>Журнал запусков</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Канал</th>
+            <th>Событие</th>
+            <th>Приоритет</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <details id="library">
+        <summary>Шаблоны и Excel</summary>
+        <p>
+          Один лист, колонки «Метка» и «Сообщение», до 20 строк, без формул. Для
+          практики используй вымышленные данные.
+        </p>
+        <input
+          id="sheet"
+          type="file"
+          accept=".xlsx"
+          aria-label="Загрузить XLSX"
+        />
+        <button id="export">Скачать XLSX</button>
+        <p id="result" aria-live="polite"></p>
+        <label for="lookup">Найти шаблон</label>
+        <input
+          id="lookup"
+          role="combobox"
+          aria-controls="choices"
+          aria-expanded="true"
+          autocomplete="off"
+        />
+        <ul role="listbox" id="choices"></ul>
+        <status-chip></status-chip>
+        <p>
+          Перетащи переменную в текст сообщения или нажми на неё. Двойной щелчок
+          по шаблону запускает предпросмотр.
+        </p>
+        <button id="copy">Копировать текст</button>
+      </details>
+    </section>
+  </main>
+  <template id="stage"
+    ><article>
+      <div class="line"><strong></strong><span>Completed</span></div>
+      <time></time> <button aria-expanded="false">Output</button>
+      <div class="output" hidden></div></article
+  ></template>
+  <script type="module" src="dispatch.js"></script>
+  <script type="module" src="templates.js"></script>
+</html>

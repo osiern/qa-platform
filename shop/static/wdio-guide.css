@@ -1,0 +1,241 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color: #152639;
+  background: #f6f7fa;
+  font:
+    17px/1.65 system-ui,
+    sans-serif;
+  --accent: #006854;
+  --line: #dbe2ea;
+}
+body {
+  margin: 0;
+  counter-reset: chapter;
+}
+main,
+header {
+  width: min(1150px, 93%);
+  margin: auto;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 4px;
+}
+main {
+  display: grid;
+  grid-template-columns: 276px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+  padding-bottom: 90px;
+}
+nav {
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 28px);
+  overflow: auto;
+  font-size: 0.86rem;
+  padding: 10px 12px 10px 2px;
+  scrollbar-width: thin;
+}
+ol {
+  padding-left: 1.75em;
+}
+#toc {
+  list-style: decimal-leading-zero;
+  color: #63768a;
+}
+#toc a {
+  display: block;
+  color: #354657;
+  text-decoration: none;
+  padding: 6px;
+  border-radius: 6px;
+  line-height: 1.42;
+}
+#toc a:hover,
+#toc a[aria-current] {
+  background: #d6f2e9;
+  color: #005947;
+}
+article {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  padding: 0 clamp(18px, 4vw, 55px);
+}
+.intro,
+section {
+  padding: 42px 0;
+  border-bottom: 1px solid var(--line);
+}
+h1,
+h2,
+h3 {
+  line-height: 1.19;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.7em;
+}
+h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin-top: 0.35em;
+}
+h2 {
+  font-size: clamp(1.48rem, 3vw, 2rem);
+}
+h2:before {
+  counter-increment: chapter;
+  content: "ГЛАВА " counter(chapter, decimal-leading-zero);
+  display: block;
+  margin-bottom: 12px;
+}
+h2:before,
+small {
+  font: 700 0.75rem system-ui;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+label,
+summary {
+  display: block;
+  font-weight: 650;
+}
+summary {
+  display: list-item;
+  cursor: pointer;
+}
+input,
+select {
+  width: 100%;
+  margin: 6px 0 12px;
+  padding: 10px;
+  color: inherit;
+  background: white;
+  font: inherit;
+  border: 1px solid #aebdca;
+  border-radius: 8px;
+}
+.picker,
+aside,
+details {
+  background: #edf6f3;
+  padding: 18px;
+  border-radius: 10px;
+  margin: 20px 0;
+}
+aside {
+  border-left: 4px solid var(--accent);
+}
+code {
+  font:
+    0.9em/1.6 ui-monospace,
+    Menlo,
+    monospace;
+  background: #eff2f7;
+  border-radius: 4px;
+  padding: 0.13em 0.25em;
+}
+pre {
+  background: #152638;
+  color: #eef7ff;
+  border-radius: 10px;
+  padding: 18px;
+  overflow: auto;
+  margin: 10px 0 0;
+  line-height: 1.5;
+}
+pre code {
+  font-size: 0.87rem;
+  background: none;
+  padding: 0;
+}
+button {
+  display: block;
+  margin: 4px 0 12px auto;
+  color: var(--accent);
+  font: 600 0.8rem system-ui;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 6px;
+}
+button:hover {
+  text-decoration: underline;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+  overflow-wrap: normal;
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  background: #eef2f6;
+}
+@media (max-width: 860px) {
+  main {
+    display: block;
+  }
+  nav {
+    position: relative;
+    top: 0;
+    max-height: 12rem;
+    margin-bottom: 15px;
+  }
+  header {
+    font-size: 0.8rem;
+  }
+  .picker {
+    padding: 12px;
+  }
+  section,
+  .intro {
+    padding: 26px 0;
+  }
+}
+@media print {
+  body {
+    background: white;
+  }
+  nav,
+  button,
+  header {
+    display: none;
+  }
+  main {
+    display: block;
+    width: 100%;
+  }
+  article {
+    border: none;
+    padding: 0;
+  }
+  pre,
+  pre code {
+    white-space: pre-wrap;
+    color: black;
+  }
+  h2 {
+    break-after: avoid;
+  }
+}
